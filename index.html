@@ -1,0 +1,3678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1c2b3f">
+<title>Splashy</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1c2b3f;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{display:block;position:fixed;inset:0}
+[hidden]{display:none!important}
+.top{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;display:flex;gap:8px;z-index:20}
+.top button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:rgba(10,25,45,.45);color:#fff;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;backdrop-filter:blur(4px)}
+.panel{position:fixed;left:50%;transform:translateX(-50%);width:min(94vw,520px);background:rgba(10,24,44,.82);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(8px);z-index:10}
+#menu{top:50%;transform:translate(-50%,-50%);max-height:calc(100% - 120px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.go{position:sticky;bottom:0}
+h1{margin:0;font-size:30px;letter-spacing:.3px}
+.sub{opacity:.75;margin:2px 0 10px;font-size:14px}
+.how{font-size:14.5px;opacity:.92;margin:0 0 14px}
+.lbl{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin:10px 0 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1 1 0;min-width:0;min-height:44px;padding:8px 10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.chip b{font-size:17px}.chip span{font-size:12.5px;opacity:.9}.chip i{font-style:normal;font-size:11.5px;opacity:.65}
+.chip.sm{flex-direction:row;justify-content:center;font-weight:700;font-size:15px}
+.chip.sel{background:#ffd84d;border-color:#ffd84d;color:#14223a}
+.go{margin-top:16px;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffe170,#ffc41f);color:#14223a;font-family:inherit;font-weight:800;font-size:21px;cursor:pointer;box-shadow:0 6px 18px rgba(255,196,31,.35)}
+.howS{display:none}
+.chal{color:#ffd84d;font-weight:700;margin-top:10px;font-size:14px}
+.credit{font-size:11px;opacity:.5;margin-top:12px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#tbox{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+#turns{font-weight:800;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+#turnsL{font-size:13px;opacity:.85}
+#phys{position:absolute;left:14px;top:max(88px,calc(env(safe-area-inset-top) + 78px));width:200px;font-size:12.5px;background:rgba(10,24,44,.55);border-radius:12px;padding:8px 10px;font-variant-numeric:tabular-nums}
+#phys div{display:flex;justify-content:space-between;gap:6px}
+#phys .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.15);margin:2px 0 5px;overflow:hidden}
+#phys .bar i{display:block;height:100%;background:#ffd84d;width:0}
+#phys .bar.w i{background:#7fd6ff}
+#phys em{font-style:normal;opacity:.65}
+#holdbtn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(10,24,44,.35);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:8;cursor:pointer;touch-action:none;transition:transform .08s,background .08s}
+#holdbtn b{font-size:24px;letter-spacing:.05em}
+#holdbtn span{font-size:10.5px;opacity:.85;max-width:110px;text-align:center;line-height:1.2;margin-top:2px}
+#holdbtn.on{background:rgba(255,216,77,.85);color:#14223a;transform:scale(.93);border-color:#ffd84d}
+#res{bottom:max(14px,env(safe-area-inset-bottom));max-height:70vh;overflow:auto}
+#rName{font-weight:800;font-size:19px}
+#rEntry{font-size:14.5px;opacity:.92;margin-top:2px}
+#rNotes{font-size:13px;color:#ffb3a0;min-height:2px}
+#rJl{font-size:12px;opacity:.65;margin-top:10px}
+#rJ{display:flex;gap:5px;margin:4px 0 8px}
+#rJ span{flex:1;text-align:center;padding:6px 0;border-radius:8px;background:rgba(255,255,255,.1);font-weight:700;font-variant-numeric:tabular-nums}
+#rJ span.x{opacity:.4;text-decoration:line-through}
+#rJ span.k{background:rgba(255,216,77,.22);color:#ffe9a0}
+.tot{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#rCalc{opacity:.8}
+#rTot{font-weight:900;font-size:40px;line-height:1;color:#ffd84d}
+#rBest{font-size:13px;opacity:.8;margin-top:2px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btns button{min-height:46px;border-radius:14px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.07);color:#fff;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.btns .pri{background:#ffd84d;border-color:#ffd84d;color:#14223a}
+#rp{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(200,30,40,.85);padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;z-index:9;pointer-events:none}
+#ph.off{opacity:.5;text-decoration:line-through}
+@media (max-aspect-ratio:10/11){#phys{left:auto;right:10px;top:max(62px,calc(env(safe-area-inset-top) + 54px));width:172px;font-size:11px;padding:6px 8px}}
+button:focus-visible{outline:3px solid #7fd6ff;outline-offset:2px}
+@media (max-width:560px),(max-height:560px){
+  #menu{top:max(62px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);max-height:calc(100% - max(62px,calc(env(safe-area-inset-top) + 56px)) - max(10px,env(safe-area-inset-bottom)));padding:14px 14px 12px}
+  h1{font-size:24px}.sub{font-size:12.5px;margin-bottom:6px}.how{font-size:13px;margin-bottom:8px}.lbl{margin:7px 0 4px}
+  .chip{min-height:40px;padding:5px 6px}.chip b{font-size:15px}.chip span{font-size:11.5px}.go{min-height:48px;margin-top:10px}
+  #res{padding:14px}#rTot{font-size:34px}
+}
+@media (max-height:560px) and (min-width:561px){#menu{width:min(96vw,820px)}#menu #mHow{display:none}#menu .howS{display:block;font-size:13px}#menu .sub{display:none}h1{font-size:20px}.chip{min-height:34px}.chip i{display:none}}
+@media (max-height:620px){#holdbtn{width:104px;height:104px}#turns{font-size:34px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Springboard diving game"></canvas>
+<div class="top"><button id="ph" type="button"></button><button id="snd" type="button"></button><button id="lg" type="button"></button></div>
+<div id="menu" class="panel">
+  <h1 id="mTitle"></h1><div class="sub" id="mSub"></div>
+  <p class="how" id="mHow"></p><p class="how howS" id="mHowS"></p>
+  <div class="lbl" id="mHt"></div><div class="row" id="hts"></div>
+  <div class="lbl" id="mPick"></div><div class="row" id="lvls"></div>
+  <div class="lbl" id="mSpeed"></div><div class="row" id="spds"></div>
+  <div class="chal" id="mChal"></div>
+  <button id="go" class="go" type="button"></button>
+</div>
+<div id="hud" hidden>
+  <div id="tbox"><div id="turns">0.00</div><div id="turnsL"></div></div>
+  <div id="phys" hidden>
+    <div><span><b id="lblL"></b> <em>kg&middot;m&sup2;/s</em></span><b id="pL"></b></div>
+    <div><span><b id="lblI"></b> <em>kg&middot;m&sup2;</em></span><b id="pI"></b></div><div class="bar"><i id="pIbar"></i></div>
+    <div><span><b id="lblW"></b> <em>rad/s</em></span><span><b id="pW"></b> <em>(<span id="pR"></span> rev/s)</em></span></div><div class="bar w"><i id="pWbar"></i></div>
+  </div>
+</div>
+<div id="holdbtn" hidden><b id="hbT"></b><span id="hbS"></span></div>
+<div id="rp" hidden></div>
+<div id="res" class="panel" hidden>
+  <div id="rName"></div><div id="rEntry"></div><div id="rNotes"></div>
+  <div id="rJl"></div><div id="rJ"></div>
+  <div class="tot"><span id="rCalc"></span><span id="rTot"></span></div>
+  <div id="rBest"></div>
+  <div class="btns"><button id="again" class="pri" type="button"></button><button id="replay" type="button"></button><button id="share" type="button"></button><button id="tomenu" type="button"></button></div>
+</div>
+<script>
+/* QR codes: qrcode-generator, (c) 2009 Kazuhiko Arase, MIT license */
+const QRGEN=(function(){
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '\u2588\u2588': '\u2588',
+        '\u2588 ': '\u2580',
+        ' \u2588': '\u2584',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '\u2588\u2588': '\u2580',
+        '\u2588 ': '\u2580',
+        ' \u2588': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '\u2588';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '\u2588';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('\u2580');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('\u2588\u2588');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+return qrcode;})();
+
+const SHARE=(()=>{
+  // public link for QR codes and challenge links: this page's own address when it is hosted on the web,
+  // otherwise (offline file, preview) the canonical GitHub Pages address
+  function link(canon,params){
+    let base=canon;
+    try{if(/^https?:$/.test(location.protocol)&&!/claude|anthropic|localhost|127\.0\.0\.1/.test(location.hostname))base=location.origin+location.pathname}catch(e){}
+    const q=new URLSearchParams(params||{}).toString();return base+(q?'?'+q:'');
+  }
+  function qr(text,px,dark='#111',light='#fff'){
+    const q=QRGEN(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=2,s=Math.max(2,Math.floor(px/(n+2*m)));
+    const c=document.createElement('canvas');c.width=c.height=s*(n+2*m);const g=c.getContext('2d');
+    g.fillStyle=light;g.fillRect(0,0,c.width,c.width);g.fillStyle=dark;
+    for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+m)*s,(r+m)*s,s,s);return c;
+  }
+  // rounded rectangle path
+  function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+  // draw an image to cover a box
+  function cover(g,img,x,y,w,h){const iw=img.width,ih=img.height,s=Math.max(w/iw,h/ih),sw=w/s,sh=h/s;g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)}
+  function wrap(g,text,x,y,maxW,lh){
+    const zh=/[\u3400-\u9fff]/.test(text),parts=zh?[...text]:text.split(' ');let line='',yy=y;
+    for(const p of parts){const t=line?(zh?line+p:line+' '+p):p;if(g.measureText(t).width>maxW&&line){g.fillText(line,x,yy);line=p;yy+=lh}else line=t}
+    if(line)g.fillText(line,x,yy);return yy;
+  }
+  let css=false;
+  function style(){if(css)return;css=true;const st=document.createElement('style');st.textContent=`
+#shr{position:fixed;inset:0;z-index:999;background:rgba(8,10,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;font:16px/1.4 system-ui,sans-serif;color:#fff}
+#shr[hidden]{display:none}
+#shr img{max-width:min(92vw,520px);max-height:66vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);-webkit-touch-callout:default;user-select:auto}
+#shr .hint{opacity:.85;text-align:center;max-width:520px}
+#shr .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:560px}
+#shr button,#shr a{min-height:46px;padding:0 18px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+#shr .pri{background:#ffb400;border-color:#ffb400;color:#1a1300}
+#shr .ok{min-height:0;border:0;padding:0;color:#9fe0b8}`;document.head.appendChild(st)}
+  // show the poster with save / copy-link / share / close
+  function show(canvas,url,L,fileName){
+    style();let box=document.getElementById('shr');
+    if(!box){box=document.createElement('div');box.id='shr';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');document.body.appendChild(box)}
+    const data=canvas.toDataURL('image/jpeg',.9);
+    box.innerHTML=`<img alt="${L.alt}" src="${data}"><div class="hint">${L.hint}</div>
+      <div class="row"><a class="pri" download="${fileName}" href="${data}">${L.save}</a><button type="button" data-a="copy">${L.copy}</button>${navigator.share?`<button type="button" data-a="share">${L.share}</button>`:''}<button type="button" data-a="close">${L.close}</button></div><div class="hint ok" aria-live="polite"></div>`;
+    box.hidden=false;const ok=box.querySelector('.ok');
+    box.onclick=async e=>{
+      const a=e.target.closest('[data-a]')?.dataset.a;if(e.target===box||a==='close'){box.hidden=true;return}
+      if(a==='copy'){const txt=L.msg+' '+url;let done=false;try{await navigator.clipboard.writeText(txt);done=true}catch(_){}
+        if(!done){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{done=document.execCommand('copy')}catch(_){}ta.remove()}
+        ok.textContent=done?L.copied:url}
+      if(a==='share'){try{const blob=await(await fetch(data)).blob(),f=new File([blob],fileName,{type:'image/jpeg'});
+        if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:L.msg+' '+url});else await navigator.share({text:L.msg,url})}catch(_){}}
+    };
+  }
+  return{link,qr,rr,cover,wrap,show};
+})();
+
+/* ===== Body model: 2-D sagittal-plane multibody diver =====
+   Anthropometrics: de Leva (1996) adjustments of Zatsiorsky-Seluyanov segment data, male, 70 kg, ~1.76 m.
+   Angles: every segment has a math angle b (CCW from +x) of its proximal->distal axis.
+   Trunk axis points up (hip joint -> neck). Joint angles are anatomical flexions in radians. */
+const D2R=Math.PI/180;
+const BODY={
+  M:70,
+  Lt:0.50,     // hip joint -> C7 (base of neck)
+  Ls:0.435,    // hip joint -> shoulder joint (along trunk axis)
+  Lth:0.43, Lsh:0.42, Lua:0.29, Lfa:0.265, Lha:0.19,
+  ankH:0.075,  // ankle joint height above sole
+  seg:{ // mass kg, com fraction from proximal, self inertia kg m^2 (transverse axis)
+    head:{m:4.86,c:0.50,I:0.031},  // head+neck: c measured from C7 along head axis, length 0.27
+    trunk:{m:30.42,c:0.54,I:1.10}, // c measured from hip joint along trunk axis (as fraction of Lt)
+    thigh:{m:9.91,c:0.41,I:0.197},
+    shank:{m:3.03,c:0.44,I:0.035},
+    foot:{m:0.96,c:0.42,I:0.0043},
+    uarm:{m:1.90,c:0.58,I:0.013},
+    farm:{m:1.13,c:0.46,I:0.0059},
+    hand:{m:0.43,c:0.40,I:0.0014}
+  },
+  Lhead:0.27, Lfoot:0.20
+};
+const SIDES=['f','n'];
+function mkSide(o){return Object.assign({hip:0,knee:0,ank:0,sh:0,el:0.1,wr:0},o||{})}
+function mkPose(o){o=o||{};return{neck:o.neck||0,f:mkSide(o.f),n:mkSide(o.n)}}
+function clonePose(p){return{neck:p.neck,f:Object.assign({},p.f),n:Object.assign({},p.n)}}
+const dirv=b=>[Math.cos(b),Math.sin(b)];
+const add=(p,b,l)=>[p[0]+Math.cos(b)*l,p[1]+Math.sin(b)*l];
+
+/* forward kinematics. H = hip joint position, bt = trunk axis angle (pi/2 = upright).
+   Returns joints and segment list (for physics and drawing). */
+function FK(pose,H,bt){
+  const B=BODY,S=B.seg,o={H,bt,segs:[]};
+  const N=add(H,bt,B.Lt),SH=add(H,bt,B.Ls),bh=bt-pose.neck;
+  o.N=N;o.SH=SH;o.bh=bh;o.top=add(N,bh,B.Lhead);
+  o.segs.push({k:'trunk',m:S.trunk.m,I:S.trunk.I,b:bt,p:H,c:add(H,bt,B.Lt*S.trunk.c)});
+  o.segs.push({k:'head',m:S.head.m,I:S.head.I,b:bh,p:N,c:add(N,bh,B.Lhead*S.head.c)});
+  for(const s of SIDES){
+    const q=pose[s],J={};
+    const bth=bt+Math.PI+q.hip,K=add(H,bth,B.Lth),bsh=bth-q.knee,A=add(K,bsh,B.Lsh),bf=bsh+Math.PI/2-q.ank;
+    const bua=bt+Math.PI+q.sh,E=add(SH,bua,B.Lua),bfa=bua+q.el,W=add(E,bfa,B.Lfa),bha=bfa+q.wr;
+    // foot frame: x forward along the sole, y up; bf=0 is a flat foot. landmarks in that frame:
+    const fp=(x,y)=>[A[0]+Math.cos(bf)*x-Math.sin(bf)*y,A[1]+Math.sin(bf)*x+Math.cos(bf)*y];
+    Object.assign(J,{K,A,E,W,bth,bsh,bf,bua,bfa,bha,toe:fp(0.19,-0.062),heel:fp(-0.06,-0.07),ball:fp(0.13,-0.075),fp,fing:add(W,bha,B.Lha)});
+    o[s]=J;
+    o.segs.push({k:'thigh',s,m:S.thigh.m,I:S.thigh.I,b:bth,p:H,c:add(H,bth,B.Lth*S.thigh.c)});
+    o.segs.push({k:'shank',s,m:S.shank.m,I:S.shank.I,b:bsh,p:K,c:add(K,bsh,B.Lsh*S.shank.c)});
+    o.segs.push({k:'foot',s,m:S.foot.m,I:S.foot.I,b:bf,p:A,c:fp(0.06,-0.035)});
+    o.segs.push({k:'uarm',s,m:S.uarm.m,I:S.uarm.I,b:bua,p:SH,c:add(SH,bua,B.Lua*S.uarm.c)});
+    o.segs.push({k:'farm',s,m:S.farm.m,I:S.farm.I,b:bfa,p:E,c:add(E,bfa,B.Lfa*S.farm.c)});
+    o.segs.push({k:'hand',s,m:S.hand.m,I:S.hand.I,b:bha,p:W,c:add(W,bha,B.Lha*S.hand.c)});
+  }
+  let mx=0,my=0;for(const g of o.segs){mx+=g.m*g.c[0];my+=g.m*g.c[1]}
+  o.com=[mx/BODY.M,my/BODY.M];
+  return o;
+}
+/* body-frame description used by the dynamics: COM-centred, trunk upright */
+function frame(pose){
+  const f=FK(pose,[0,0],Math.PI/2),C=f.com;
+  return f.segs.map(g=>({m:g.m,I:g.I,x:g.c[0]-C[0],y:g.c[1]-C[1],b:g.b}));
+}
+function inertia(pose){let I=0;for(const g of frame(pose))I+=g.m*(g.x*g.x+g.y*g.y)+g.I;return I}
+/* relative angular momentum produced by changing shape from pose a to pose b over dt (body frame) */
+function relH(fa,fb,dt){
+  let h=0;
+  for(let i=0;i<fa.length;i++){
+    const a=fa[i],b=fb[i],x=(a.x+b.x)/2,y=(a.y+b.y)/2,vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt;
+    h+=a.m*(x*vy-y*vx)+a.I*(b.b-a.b)/dt;
+  }
+  return h;
+}
+/* two-bone IK: from root R to target T with lengths a,b. bend=+1 puts the middle joint on the CCW side
+   of the line R->T. returns [angle of first bone, angle of second bone] */
+function ik2(R,T,a,b,bend){
+  let dx=T[0]-R[0],dy=T[1]-R[1],d=Math.hypot(dx,dy);const dm=a+b-1e-4,k=0.988*dm;
+  if(d>k)d=k+(dm-k)*Math.tanh((d-k)/(dm-k)); // soft limit: no kink when the limb straightensif(d<Math.abs(a-b)+1e-4)d=Math.abs(a-b)+1e-4;
+  const base=Math.atan2(dy,dx),A=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))));
+  const b1=base+bend*A,E=add(R,b1,a),b2=Math.atan2(T[1]-E[1],T[0]-E[0]);
+  return[b1,b2];
+}
+const wrapPi=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
+/* set leg joint angles of side s so that the ankle reaches world point A (knee bends forward) */
+function legIK(pose,s,H,bt,A,bf){
+  const[b1,b2]=ik2(H,A,BODY.Lth,BODY.Lsh,1);
+  pose[s].hip=wrapPi(b1-bt-Math.PI);pose[s].knee=wrapPi(b1-b2);
+  if(bf!==undefined)pose[s].ank=wrapPi(b2+Math.PI/2-bf);
+}
+/* set arm angles so the wrist reaches world point W; elbow bends with forearm flexing forward */
+function armIK(pose,s,SH,bt,W){
+  const[b1,b2]=ik2(SH,W,BODY.Lua,BODY.Lfa,-1);
+  let sh=b1-bt-Math.PI;while(sh<-1.2)sh+=2*Math.PI;while(sh>5)sh-=2*Math.PI;
+  pose[s].sh=sh;pose[s].el=wrapPi(b2-b1);
+}
+
+/* ===== Flight dynamics =====
+   Free flight: the centre of mass follows a parabola; the total angular momentum L about the COM is constant.
+   The diver changes shape with minimum-jerk joint trajectories (the smooth bell-shaped velocity profile of
+   human reaching movements, Flash & Hogan 1985), re-planned from the current angle, velocity and acceleration
+   whenever the player presses or releases. The trunk's rotation then follows exactly from
+       L = I(q) * w_trunk + H_rel(q, dq/dt)
+   which also produces the small counter-rotations real divers show while closing and opening. */
+const G=9.81;
+const JN=['hip','knee','ank','sh','el','wr'];
+// movement durations (s) for a full tuck / full opening; partial moves are shorter
+const DUR_TUCK={hip:0.36,knee:0.33,ank:0.28,sh:0.34,el:0.32,wr:0.28,neck:0.4,delay:{knee:0.07,neck:0.05,wr:0.06}};
+const DUR_OPEN={hip:0.34,knee:0.28,ank:0.26,sh:0.42,el:0.36,wr:0.34,neck:0.34,delay:{hip:0.04,sh:0.05,el:0.05}};
+const DUR_LINE={hip:0.36,knee:0.32,ank:0.28,sh:0.34,el:0.3,wr:0.3,neck:0.3};
+function poseTuck(){
+  const p=mkPose({neck:0.3});
+  for(const s of SIDES)Object.assign(p[s],{hip:2.52,knee:2.45,ank:0.95});
+  const f=FK(p,[0,0],Math.PI/2);
+  for(const s of SIDES){const J=f[s],c=Math.cos(J.bsh),sn=Math.sin(J.bsh),P=add(J.K,J.bsh,s==='n'?0.12:0.14);
+    armIK(p,s,f.SH,Math.PI/2,[P[0]-sn*0.045,P[1]+c*0.045]);
+    const f2=FK(p,[0,0],Math.PI/2);p[s].wr=wrapPi(J.bsh-0.25-f2[s].bfa)}
+  return p;
+}
+function poseLine(armsUp){ // straight body for entry: arms overhead (head-first) or along the sides (feet-first)
+  const p=mkPose({neck:armsUp?0.02:0.05});
+  for(const s of SIDES)Object.assign(p[s],armsUp?{hip:0.02,knee:0.02,ank:0.95,sh:Math.PI-0.03,el:0.02,wr:-0.15}:{hip:0.02,knee:0.02,ank:0.95,sh:0.04,el:0.06,wr:0});
+  p.f.sh-=0.03;
+  return p;
+}
+const TUCK=poseTuck();
+/* quintic from (x0,v0,a0) to (x1,0,0) in time T */
+function mjPlan(x0,v0,a0,x1,T){
+  const T2=T*T,T3=T2*T,D=x1-x0-v0*T-0.5*a0*T2,E=-v0-a0*T,F=-a0;
+  // solve for c3,c4,c5 from x,v,a end conditions
+  const c3=(10*D-4*E*T+0.5*F*T2)/T3,c4=(-15*D+7*E*T-F*T2)/(T3*T),c5=(6*D-3*E*T+0.5*F*T2)/(T3*T2);
+  return{x0,v0,a0:a0/2,c3,c4,c5,T,x1};
+}
+function mjEval(p,t){
+  if(t>=p.T)return[p.x1,0,0];
+  const t2=t*t,t3=t2*t;
+  return[p.x0+p.v0*t+p.a0*t2+p.c3*t3+p.c4*t3*t+p.c5*t3*t2, p.v0+2*p.a0*t+3*p.c3*t2+4*p.c4*t3+5*p.c5*t3*t, 2*p.a0+6*p.c3*t+12*p.c4*t2+20*p.c5*t3];
+}
+function mkFlight(C,V,bt,pose,L,vel){
+  const st={C:C.slice(),V:V.slice(),bt,L,pose:clonePose(pose),vel:vel||{neck:0,f:{},n:{}},acc:{neck:0,f:{},n:{}},plans:{},t:0,fr:frame(pose)};
+  for(const s of SIDES)for(const j of JN){if(st.vel[s][j]===undefined)st.vel[s][j]=0;st.acc[s][j]=0}
+  st.I=inertia(st.pose);st.w=L/st.I;return st;
+}
+/* send the joints toward a target pose. dur = table of full-movement durations */
+const LIMITS={knee:[0,2.65],hip:[-0.35,2.75],el:[-0.03,2.6],ank:[-0.35,1.15]};
+const REF={hip:2.4,knee:2.4,ank:0.5,sh:2.8,el:1.5,wr:0.6,neck:0.3};
+function setTarget(st,tg,dur){
+  // joints start in a natural order (dur.delay): e.g. hips lead knees when closing, knees lead when opening
+  st.target=tg;st.pending={};
+  const dl=dur.delay||{};
+  for(const key of ['neck'].concat([].concat(...SIDES.map(s=>JN.map(j=>s+'.'+j))))){
+    const j=key==='neck'?'neck':key.slice(2),x1=key==='neck'?tg.neck:tg[key[0]][j];
+    st.pending[key]={at:st.t+(dl[j]||0),x1,T:dur[j],ref:REF[j]};
+  }
+  startPending(st);
+}
+function startPending(st){
+  for(const key in st.pending){const q=st.pending[key];if(st.t<q.at-1e-9)continue;
+    const s=key[0],j=key.slice(2),x=key==='neck'?st.pose.neck:st.pose[s][j],v=key==='neck'?st.vel.neck:st.vel[s][j],a=key==='neck'?st.acc.neck:st.acc[s][j];
+    const frac=clamp(Math.abs(q.x1-x)/q.ref,0,1),T=Math.max(0.12,q.T*(0.45+0.55*Math.sqrt(frac))),lim=LIMITS[j];
+    let pl=mjPlan(x,v,a,q.x1,T);
+    if(lim){ // anatomical joint stops: a plan that would bend the joint past its stop starts from rest instead
+      let bad=false;for(let i=1;i<=24;i++){const y=mjEval(pl,T*i/24)[0];if(y<lim[0]-0.01||y>lim[1]+0.01){bad=true;break}}
+      if(bad)pl=mjPlan(x,0,0,clamp(q.x1,lim[0],lim[1]),T);
+    }
+    st.plans[key]={p:pl,t0:st.t};delete st.pending[key]}
+}
+function flightStep(st,dt){
+  st.t+=dt;const p=st.pose;if(st.pending)startPending(st);
+  for(const key in st.plans){const P=st.plans[key],r=mjEval(P.p,st.t-P.t0);
+    if(key==='neck'){p.neck=r[0];st.vel.neck=r[1];st.acc.neck=r[2]}
+    else{const s=key[0],j=key.slice(2),lim=LIMITS[j];let x=r[0],v=r[1],a=r[2];
+      if(lim&&(x<lim[0]||x>lim[1])){x=clamp(x,lim[0],lim[1]);v=0;a=0}
+      p[s][j]=x;st.vel[s][j]=v;st.acc[s][j]=a}}
+  const fb=frame(p),fa=st.fr;
+  let I=0;for(const g of fb)I+=g.m*(g.x*g.x+g.y*g.y)+g.I;
+  const h=relH(fa,fb,dt),w=(st.L-h)/I;   // conservation of angular momentum
+  st.bt+=w*dt;st.w=w;st.I=I;st.fr=fb;
+  st.C[0]+=st.V[0]*dt;st.C[1]+=st.V[1]*dt-0.5*G*dt*dt;st.V[1]-=G*dt;
+}
+/* world joints for a flight state: hip position recovered from the COM */
+function flightFK(st){
+  const f0=FK(st.pose,[0,0],st.bt);
+  return FK(st.pose,[st.C[0]-f0.com[0],st.C[1]-f0.com[1]],st.bt);
+}
+
+/* re-plan one joint (both sides) toward x1 over T seconds, from its current angle, rate and acceleration */
+function retarget(st,j,x1,T){
+  for(const s of SIDES){const lim=LIMITS[j],x=st.pose[s][j];if(lim)x1=clamp(x1,lim[0],lim[1]);
+    st.plans[s+'.'+j]={p:mjPlan(x,st.vel[s][j],st.acc[s][j],x1,T),t0:st.t};if(st.pending)delete st.pending[s+'.'+j]}
+}
+
+/* ===== Takeoff surface, approach, hurdle and takeoff (baked motion track) =====
+   The whole run-up is baked once per dive into a 240 Hz track:
+   - ground phases (walk, push-off, board contact) are kinematic, driven by C2 (curvature-continuous) splines,
+     with feet pinned to the board by inverse kinematics;
+   - the airborne hurdle is SIMULATED: the centre of mass flies ballistically and the trunk's rotation follows
+     from conservation of angular momentum, exactly like the dive itself;
+   - the phases are stitched by matching positions, velocities and angular momentum, and the takeoff is solved
+     (Newton iteration) so that the measured centre-of-mass velocity and angular momentum of the animated body
+     equal the dive's flight initial conditions. No cut between run-up and flight.
+   Timing/magnitudes follow published 3 m springboard data (Miller; Sanders & Wilson; Kong): 0.5-0.7 s hurdle,
+   ~3.3 m/s down at touchdown, ~0.45 s board contact, ~0.5 m tip depression, ~5 m/s vertical takeoff velocity. */
+let Y0=3.0;const XF=-3.25, XB=-4.88;
+const HEIGHTS={
+  3:{Y0:3,spring:true,hurT:0.62,TC:0.45,dep:0.5,vy:5.2,vx:0.9,hurRise:0.48,crouch:0.75},
+  5:{Y0:5,spring:false,hurT:0.44,TC:0.30,dep:0,vy:3.9,vx:1.05,hurRise:0.22,crouch:0.80},
+  7.5:{Y0:7.5,spring:false,hurT:0.44,TC:0.30,dep:0,vy:3.9,vx:1.05,hurRise:0.22,crouch:0.80},
+  10:{Y0:10,spring:false,hurT:0.44,TC:0.30,dep:0,vy:3.9,vx:1.05,hurRise:0.22,crouch:0.80}
+};
+let CFG=HEIGHTS[3];
+const TS=0.70, TH0=2.50;let TH1=TH0+0.62, TC=0.45, TTO=TH1+TC;
+const DT=1/240;
+const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const lerp=(a,b,s)=>a+(b-a)*s;
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+function herm(t,t0,t1,p0,p1,v0,v1){
+  const h=t1-t0,s=clamp((t-t0)/h,0,1),s2=s*s,s3=s2*s;
+  return(2*s3-3*s2+1)*p0+(s3-2*s2+s)*h*v0+(-2*s3+3*s2)*p1+(s3-s2)*h*v1;
+}
+/* C2 cubic spline through keys [[t,v,(slope)],...]; ends clamped to the given slope (default 0) */
+function spline(K){
+  const n=K.length;if(n===1)return()=>K[0][1];
+  const t=K.map(k=>k[0]),y=K.map(k=>k[1]),h=[];for(let i=0;i<n-1;i++)h.push(t[i+1]-t[i]);
+  const s0=K[0][2]!==undefined?K[0][2]:0,s1=K[n-1][2]!==undefined?K[n-1][2]:0;
+  // solve for second derivatives M (clamped spline)
+  const a=new Array(n).fill(0),b=new Array(n).fill(0),c=new Array(n).fill(0),d=new Array(n).fill(0);
+  b[0]=2*h[0];c[0]=h[0];d[0]=6*((y[1]-y[0])/h[0]-s0);
+  for(let i=1;i<n-1;i++){a[i]=h[i-1];b[i]=2*(h[i-1]+h[i]);c[i]=h[i];d[i]=6*((y[i+1]-y[i])/h[i]-(y[i]-y[i-1])/h[i-1])}
+  a[n-1]=h[n-2];b[n-1]=2*h[n-2];d[n-1]=6*(s1-(y[n-1]-y[n-2])/h[n-2]);
+  for(let i=1;i<n;i++){const m=a[i]/b[i-1];b[i]-=m*c[i-1];d[i]-=m*d[i-1]}
+  const M=new Array(n);M[n-1]=d[n-1]/b[n-1];for(let i=n-2;i>=0;i--)M[i]=(d[i]-c[i]*M[i+1])/b[i];
+  const f=x=>{
+    if(x<=t[0])return y[0]+s0*(x-t[0]);if(x>=t[n-1])return y[n-1]+s1*(x-t[n-1]);
+    let i=0;while(x>t[i+1])i++;const H=h[i],A=(t[i+1]-x)/H,B=(x-t[i])/H;
+    return A*y[i]+B*y[i+1]+((A*A*A-A)*M[i]+(B*B*B-B)*M[i+1])*H*H/6;
+  };
+  f.hold=x=>f(clamp(x,t[0],t[n-1]));return f;
+}
+/* board tip deflection (m, negative = down) */
+function boardD(t,hipx){
+  if(!CFG.spring)return 0;
+  if(t<TS)return -0.04*Math.pow(clamp((hipx-XF)/-XF,0,1),2);
+  if(t<TH0){const u=clamp((hipx-XF)/-XF,0,1),base=-0.05*u*u;
+    if(t<1.93)return base;const s=(t-1.93)/(TH0-1.93);return base-0.15*Math.sin(Math.PI*Math.pow(s,2.5))}
+  const BFh=1.5/CFG.hurT;
+  if(t<TH1){const s=t-TH0;return 0.10*Math.sin(2*Math.PI*BFh*s)*Math.exp(-1.5*s)-0.016*Math.exp(-6*s)}
+  if(t<TTO)return -CFG.dep*Math.sin(Math.PI*(t-TH1)/TC);
+  const s=t-TTO;return CFG.dep*Math.PI/TC/(2*Math.PI*2.31)*Math.sin(2*Math.PI*2.31*s)*Math.exp(-1.1*s);
+}
+const boardVel=t=>(t>TH1&&t<TTO&&CFG.spring)?-CFG.dep*Math.PI/TC*Math.cos(Math.PI*(t-TH1)/TC):0;
+function boardY(x,d){
+  if(!CFG.spring)return Y0;
+  if(x>=XF){const u=Math.min(1,(x-XF)/-XF);return Y0+d*(3*u*u-u*u*u)/2}
+  return Y0-d*0.08*(XF-x)/(XF-XB);
+}
+const boardSlope=d=>Math.atan(d*1.5/-XF);
+/* ankle position for a foot whose ball rests on the board at ball-x xb, heel raised by angle th */
+function footOnBoard(xb,th,d){
+  const a=CFG.spring?boardSlope(Math.min(0,d)*clamp((xb-XF)/-XF,0,1)):0,by=boardY(xb,d),ang=a-th;
+  const vx=-0.13,vy=0.075;
+  return{A:[xb+Math.cos(ang)*vx-Math.sin(ang)*vy,by+Math.sin(ang)*vx+Math.cos(ang)*vy],bf:ang};
+}
+/* approach: a gentle first step that accelerates into a light, springy run (3 more steps, ~3 steps/s),
+   the last step slightly longer, then the hurdle. Footfalls given as ankle x; +0.13 = ball of the foot. */
+const B=0.13,START=-3.55+B,DRV=2.26;
+const PLAN={
+  n:[{st:START,t0:0,t1:0.74},{sw:[START,-3.10+B],t0:0.74,t1:1.20},{st:-3.10+B,t0:1.20,t1:1.60},{sw:[-3.10+B,-1.87+B],t0:1.60,t1:1.90,run:1},{st:-1.87+B,t0:1.90,t1:DRV,drive:1}],
+  f:[{st:START,t0:0,t1:1.24},{sw:[START,-2.52+B],t0:1.24,t1:1.56,run:1},{st:-2.52+B,t0:1.56,t1:1.93},{sw:[-2.52+B,-1.22+B],t0:1.93,t1:2.22,run:1},{st:-1.22+B,t0:2.22,t1:TH0,push:1}]
+};
+const XLAND=-0.10+0.13;
+const LAND_TH=0.24;
+const mj=u=>{u=clamp(u,0,1);return u*u*u*(10-15*u+6*u*u)};
+function footAt(s,t,d){
+  const P=PLAN[s];
+  for(let k=0;k<P.length;k++){const p=P[k];
+    if(t>p.t1&&k<P.length-1)continue;
+    if(p.st!==undefined){
+      let th=0;const len=p.t1-p.t0,next=P[k+1];
+      if(p.push)th=1.05*smooth((t-p.t0)/len);
+      else if(next){const w=Math.min(0.3,len*0.55);th=(p.drive?0.8:(next.run?0.62:0.45))*mj((t-(p.t1-w))/w)}
+      else if(p.drive){const w=0.2;th=0.8*mj((t-(p.t1-w))/w)}
+      // divers step lightly onto the ball of the foot; the heel then settles onto the board
+      const contact=p.t0>0?LAND_TH*(1-mj((t-p.t0)/0.11)):0;
+      return footOnBoard(p.st,th+contact,d);
+    }
+    const s0=clamp((t-p.t0)/(p.t1-p.t0),0,1),sx=mj(s0),prev=P[k-1];
+    const thEnd=p.run?0.62:0.45,a=footOnBoard(p.sw[0],thEnd,d),b=footOnBoard(p.sw[1],LAND_TH,d);
+    // swing: the heel kicks up behind first (more in the run), then the foot reaches forward and settles
+    const kick=Math.pow(s0,2)*Math.pow(1-s0,3)/0.03456,late=mj((s0-0.55)/0.45);
+    const A=[lerp(a.A[0],b.A[0],sx),lerp(a.A[1],b.A[1],sx)+(p.run?0.12:0.07)*kick+0.01*Math.sin(Math.PI*late)];
+    const bf=spline([[0,a.bf,-2.5],[0.3,p.run?-0.7:-0.45],[0.7,-0.05],[1,b.bf,0]])(s0);
+    return{A,bf};
+  }
+}
+/* ---------- measurement helpers ---------- */
+function Lworld(fa,fb,dt){ // angular momentum about the COM from two consecutive world configurations
+  let L=0;const cx=(fa.com[0]+fb.com[0])/2,cy=(fa.com[1]+fb.com[1])/2,vcx=(fb.com[0]-fa.com[0])/dt,vcy=(fb.com[1]-fa.com[1])/dt;
+  for(let k=0;k<fa.segs.length;k++){const p=fa.segs[k],q=fb.segs[k];
+    const x=(p.c[0]+q.c[0])/2-cx,y=(p.c[1]+q.c[1])/2-cy,vx=(q.c[0]-p.c[0])/dt-vcx,vy=(q.c[1]-p.c[1])/dt-vcy;
+    L+=p.m*(x*vy-y*vx)+p.I*wrapPi(q.b-p.b)/dt}
+  return L;
+}
+function mkFrame(t,H,bt,pose,d){const f=FK(pose,H,bt);return{t,H,bt,pose,d,com:f.com,fk:f}}
+/* rate of change at the end of a frame list (2nd-order backward difference) */
+const endRate=(fr,get)=>{const n=fr.length;return(3*get(fr[n-1])-4*get(fr[n-2])+get(fr[n-3]))/(2*DT)};
+const endL=fr=>{const n=fr.length;const a=Lworld(fr[n-2].fk,fr[n-1].fk,DT),b=Lworld(fr[n-3].fk,fr[n-2].fk,DT);return 1.5*a-0.5*b};
+
+/* ---------- phase 1: walk + push-off (kinematic) ---------- */
+// arms swing opposite to the legs; elbows bend as the walk becomes a run; both arms go back on the last step
+// arms swing loosely and opposite to the legs, elbows soft; both arms go back on the last step
+const ARM_F=[[0,0.03],[TS,0.03],[0.97,0.12],[1.20,0.34],[1.56,-0.3],[1.90,0.34],[2.22,-0.62]];
+const ARM_N=[[0,0.03],[TS,0.03],[0.97,-0.1],[1.20,-0.28],[1.56,0.36],[1.90,-0.3],[2.22,-0.55]];
+const ELB=[[0,0.12],[TS,0.14],[1.1,0.32],[1.5,0.42],[2.0,0.45],[2.22,0.4]];
+const NECK=[[0,0.04],[TS,0.1],[1.2,0.15],[2.2,0.14]];
+const HYK=[[0,0.926],[TS,0.926],[0.95,0.93],[1.20,0.928],[1.38,0.94],[1.56,0.925],[1.73,0.94],[1.90,0.92],[2.06,0.932],[2.22,0.91]];
+function bakeGround(P){
+  const HX=spline([[0,-3.55],[TS,-3.55,0],[1.20,-3.27,0.85],[1.56,-2.77,1.4],[1.90,-2.16,1.68],[2.22,-1.55,1.78],[TH0,-1.08,P[0]]]);
+  const PH=spline([[0,0.02],[TS,0.025],[1.2,0.05],[1.56,0.065],[1.9,0.07],[2.22,0.06],[TH0,-0.01,-P[2]]]);
+  const AF=spline(ARM_F.concat([[TH0,2.25,9]])),AN=spline(ARM_N.concat([[TH0,2.32,9]])),EL=spline(ELB.concat([[TH0,0.22,-1]])),NK=spline(NECK.concat([[TH0,0.02,-0.4]]));
+  const HY=spline(HYK);
+  // push-off: hip height in world coordinates (smooth through the board's press and recoil)
+  const yw=t=>boardY(HX(t),boardD(t,HX(t)))+HY(t),e=1e-3,y22=yw(2.22),v22=(yw(2.22)-yw(2.22-e))/e;
+  const yTO=boardY(-1.09+0.1,boardD(TH0,-1.08))+0.98,HW=spline([[2.22,y22,v22],[TH0,yTO,P[1]]]);
+  const fr=[];
+  for(let i=0;;i++){
+    const t=Math.min(TH0,i*DT),hx=HX(t),d=boardD(t,hx);
+    // small step-synchronous trunk sway keeps the upper body alive
+    const sway=t>TS?0.012*Math.sin(2*Math.PI*(t-TS)/0.68)*smooth((t-TS)/0.3)*(1-smooth((t-2.1)/0.2)):0;
+    const hy=t<2.22?boardY(hx,d)+HY(t)+(t<TS?0.003*Math.sin(t*5):0):HW(t);
+    const H=[hx,hy],bt=Math.PI/2-PH(t)-sway,pose=mkPose({neck:NK(t)-sway*0.8});
+    pose.f.sh=AF(t);pose.n.sh=AN(t);pose.f.el=EL(t);pose.n.el=EL(t)+0.03;pose.f.wr=pose.n.wr=0.05+0.15*smooth((t-1.0)/0.4);
+    for(const s of SIDES){let A,bf;
+      if(!(s==='n'&&t>DRV)){const r=footAt(s,t,d);A=r.A;bf=r.bf}
+      else{const nn=footAt('n',DRV,boardD(DRV,HX(DRV))),sx=mj((t-DRV)/(TH0-DRV)),u=clamp((t-DRV)/(TH0-DRV),0,1);
+        A=[lerp(nn.A[0],H[0]+0.40,sx),lerp(nn.A[1],H[1]-0.44,sx)+0.06*Math.pow(u*(1-u),2)*16];bf=lerp(nn.bf,-0.55,sx)}
+      legIK(pose,s,H,bt,A,bf)}
+    fr.push(mkFrame(t,H,bt,pose,d));if(t>=TH0)break;
+  }
+  return fr;
+}
+/* ---------- phase 2: hurdle flight (simulated) ---------- */
+let HLAND=[0,0];
+function bakeHurdle(g0){
+  const n=g0.length,F=g0[n-1];
+  const C=F.com.slice(),V=[endRate(g0,f=>f.com[0]),endRate(g0,f=>f.com[1])],L=endL(g0);
+  // joint channels: start at the measured angle and rate, then the hurdle shape, then land
+  const T1=TH1,mid=TH0+CFG.hurT*0.45,late=TH1-0.16,ch={};
+  const KEYS={
+    'n.hip':[1.45,0.22],'n.knee':[1.5,0.2],'n.ank':[0.75,0.5],
+    'f.hip':[0.02,0.16],'f.knee':[0.3,0.16],'f.ank':[0.9,0.5],
+    'n.sh':[3.0,1.2],'f.sh':[2.96,1.15],'n.el':[0.06,0.3],'f.el':[0.05,0.3],'neck':[0.0,0.14],'n.wr':[-0.1,0],'f.wr':[-0.1,0]
+  };
+  const get=(p,k)=>k==='neck'?p.neck:p[k[0]][k.slice(2)];
+  const set=(p,k,v)=>{if(k==='neck')p.neck=v;else p[k[0]][k.slice(2)]=v};
+  for(const k in KEYS){const v0=get(F.pose,k),r0=endRate(g0,f=>get(f.pose,k));
+    ch[k]=spline([[TH0,v0,r0],[mid,KEYS[k][0]],[TH1,KEYS[k][1]]])}
+  const land=s=>footOnBoard(XLAND-(s==='f'?0.012:0),0.35,0);
+  const st={C,V,bt:F.bt,L};let prev=frame(F.pose),fr=[];
+  const poseAt=(t,bt,C)=>{
+    const p=mkPose();for(const k in KEYS)set(p,k,ch[k](t));
+    const w=smooth((t-late)/(TH1-late));
+    if(w>0){const base=clonePose(p);
+      for(let it=0;it<3;it++){const f0=FK(p,[0,0],bt),H=[C[0]-f0.com[0],C[1]-f0.com[1]];
+        for(const s of SIDES){const q=clonePose(base),r=land(s),A=[H[0]+r.A[0]-HLAND[0],H[1]+r.A[1]-HLAND[1]];legIK(q,s,H,bt,A,r.bf);
+          for(const j of ['hip','knee','ank'])p[s][j]=lerp(base[s][j],q[s][j],w)}}}
+    return p;
+  };
+  const sub=4,h=DT/sub;let t=TH0;
+  const nF=Math.round((TH1-TH0)/DT);
+  for(let fi=1;fi<=nF;fi++){
+    for(let k=0;k<sub;k++){
+      t=TH0+((fi-1)*sub+k+1)*h;const p=poseAt(t,st.bt,[st.C[0]+st.V[0]*h,st.C[1]+st.V[1]*h]),fb=frame(p);
+      let I=0;for(const g of fb)I+=g.m*(g.x*g.x+g.y*g.y)+g.I;
+      st.bt+=(st.L-relH(prev,fb,h))/I*h;prev=fb;
+      st.C[0]+=st.V[0]*h;st.C[1]+=st.V[1]*h-0.5*G*h*h;st.V[1]-=G*h;st.pose=p;
+    }
+    const f0=FK(st.pose,[0,0],st.bt);fr.push(mkFrame(t,[st.C[0]-f0.com[0],st.C[1]-f0.com[1]],st.bt,st.pose,boardD(t,0)));
+  }
+  return fr;
+}
+/* ---------- phase 3: board contact and takeoff (kinematic, solved to hit the flight conditions) ---------- */
+function bakeBoard(hu,Q){
+  const n=hu.length,F=hu[n-1],t1=F.t;
+  const hx1=F.H[0],hy1=F.H[1],vx1=endRate(hu,f=>f.H[0]),vy1=endRate(hu,f=>f.H[1]),ph1=Math.PI/2-F.bt,pr1=-endRate(hu,f=>f.bt);
+  const tip0=boardY(0,0),tm=t1+TC*0.38;
+  const HXs=spline([[t1,hx1,vx1],[TTO,-0.06,Q[0]]]);
+  const rel0=hy1-tip0,relV0=vy1-boardVel(t1+1e-6);
+  const HYs=spline([[t1,rel0,relV0],[tm,CFG.crouch,0],[TTO,1.0,Q[1]]]);
+  const PHs=spline([[t1,ph1,pr1],[tm,0.17],[TTO,PHI_TO,-Q[2]]]);
+  const chans={};
+  const g=(k,p)=>k==='neck'?p.neck:p[k[0]][k.slice(2)];
+  const KEY={'n.sh':[-0.15,2.88,7],'f.sh':[-0.2,2.85,7],'n.el':[0.28,0.05,-0.5],'f.el':[0.28,0.05,-0.5],'neck':[0.2,0.06,-0.3],'n.wr':[0.05,-0.1,0],'f.wr':[0.05,-0.1,0]};
+  for(const k in KEY)chans[k]=spline([[t1,g(k,F.pose),endRate(hu,f=>g(k,f.pose))],[tm,KEY[k][0]],[TTO,KEY[k][1],KEY[k][2]]]);
+  const TH=spline([[0,0.35],[0.08,0.12],[0.2*TC/0.45,0.08],[0.33*TC/0.45,0.45],[TC,1.0,4]]);
+  const fr=[];
+  for(let i=1;;i++){
+    const t=t1+i*DT,d=boardD(t,0),tip=boardY(0,d);
+    const H=[HXs(t),tip+HYs(t)],bt=Math.PI/2-PHs(t),p=mkPose({neck:chans.neck(t)});
+    for(const s of SIDES){p[s].sh=chans[s+'.sh'](t);p[s].el=chans[s+'.el'](t);p[s].wr=chans[s+'.wr'](t);
+      const r=footOnBoard(XLAND-(s==='f'?0.012:0),TH(t-t1),d);legIK(p,s,H,bt,r.A,r.bf)}
+    fr.push(mkFrame(t,H,bt,p,d));if(t>=TTO-1e-6)break;
+  }
+  return fr;
+}
+function measureTO(all){return[endRate(all,f=>f.com[0]),endRate(all,f=>f.com[1]),endL(all)]}
+function solve3(J,r){ // J x = r
+  const[a,b,c]=J,det=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+  const col=(i,v)=>J.map((row,k)=>row.map((x,j)=>j===i?v[k]:x));
+  const D=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  return[D(col(0,r))/det,D(col(1,r))/det,D(col(2,r))/det];
+}
+function newton3(f,x,target,steps,eps){
+  let y=f(x);
+  for(let it=0;it<steps;it++){
+    const r=target.map((v,i)=>v-y[i]);if(Math.hypot(r[0],r[1],r[2]/10)<1e-3)break;
+    const J=[[0,0,0],[0,0,0],[0,0,0]];
+    for(let j=0;j<3;j++){const x2=x.slice();x2[j]+=eps[j];const y2=f(x2);for(let i=0;i<3;i++)J[i][j]=(y2[i]-y[i])/eps[j]}
+    const dx=solve3(J,r);for(let j=0;j<3;j++)x[j]+=clamp(dx[j],-4,4);y=f(x);
+  }
+  return{x,y};
+}
+let PHI_TO=0.34;
+const GH={}; // cached ground+hurdle per height
+const GH_P={"3": [1.77731, 2.77611, -0.67982], "5": [3.04234, 1.8873, 0.87778], "10": [3.04234, 1.8873, 0.87778], "7.5": [3.04234, 1.8873, 0.87778]}; // precomputed hurdle solutions (Newton below runs only if they don't fit)
+function setHeight(h){
+  CFG=HEIGHTS[h];Y0=CFG.Y0;TH1=TH0+Math.round(CFG.hurT/DT)*DT;TC=Math.round(CFG.TC/DT)*DT;TTO=TH1+TC;
+  if(GH[h])return;
+  // landing target for the hurdle: COM above the board tip, trunk nearly upright
+  const tgt=[XLAND-0.13-0.05,Y0+0.115+0.835,0.05];HLAND=[tgt[0],tgt[1]]; // hip just behind and above the landing feet, legs almost straight
+  const run=P=>{const g=bakeGround(P),hu=bakeHurdle(g),L=hu[hu.length-1];return{g,hu,y:[L.H[0],L.H[1],Math.PI/2-L.bt]}};
+  if(GH_P[h]){const r=run(GH_P[h].slice());if(Math.hypot(r.y[0]-tgt[0],r.y[1]-tgt[1],(r.y[2]-tgt[2])/5)<0.01){GH[h]=r;GH[h].P=GH_P[h];return}}
+  const vy0=Math.sqrt(2*G*CFG.hurRise);
+  const sol=newton3(P=>run(P).y,[1.4,vy0-0.6,0.3],tgt,6,[0.05,0.05,0.1]);
+  GH[h]=run(sol.x);GH[h].P=sol.x;
+}
+/* the full track for one dive: ground+hurdle (cached) + board phase solved for (vx, vy, L) at takeoff */
+let TRACK=null;
+function prepareTrack(h,phi,vy,L){
+  setHeight(h);PHI_TO=phi;const{g,hu}=GH[h],pre=g.concat(hu);
+  const target=[CFG.vx,vy,L];
+  const f=Q=>measureTO(pre.concat(bakeBoard(hu,Q)));
+  const sol=newton3(f,[CFG.vx,vy-3.2*(CFG.spring?1:0.4),-L/12],target,9,[0.05,0.05,0.1]);
+  const all=pre.concat(bakeBoard(hu,sol.x)),m=measureTO(all),n=all.length;
+  const F=all[n-1],vel={neck:endRate(all,f=>f.pose.neck),f:{},n:{}};
+  for(const s of SIDES)for(const j of JN)vel[s][j]=endRate(all,f=>f.pose[s][j]);
+  TRACK={frames:all,TO:{C:F.com.slice(),V:[m[0],m[1]],L:m[2],bt:F.bt,pose:clonePose(F.pose),vel},err:[m[0]-target[0],m[1]-target[1],m[2]-target[2]]};
+  return TRACK;
+}
+function approach(t){
+  const fr=TRACK?TRACK.frames:GH[Object.keys(GH)[0]].g;
+  const i=clamp(Math.floor(t/DT),0,fr.length-2),a=fr[i],b=fr[i+1],u=clamp((t-a.t)/(b.t-a.t),0,1);
+  const p=clonePose(a.pose);p.neck=lerp(a.pose.neck,b.pose.neck,u);
+  for(const s of SIDES)for(const j of JN)p[s][j]=lerp(a.pose[s][j],b.pose[s][j],u);
+  return{t,H:[lerp(a.H[0],b.H[0],u),lerp(a.H[1],b.H[1],u)],bt:lerp(a.bt,b.bt,u),pose:p,d:lerp(a.d,b.d,u)};
+}
+
+/* ===== Drawing: anatomical figure built from segment contour profiles =====
+   Each profile row is [distance along the bone (m), anterior half-width, posterior half-width]. */
+const PROF={
+  trunk:[[-0.15,0.018,0.045],[-0.115,0.058,0.098],[-0.06,0.084,0.124],[0.0,0.092,0.126],[0.06,0.097,0.108],[0.12,0.102,0.086],[0.19,0.106,0.078],[0.25,0.11,0.08],
+         [0.31,0.118,0.09],[0.36,0.13,0.1],[0.40,0.137,0.106],[0.44,0.128,0.106],[0.475,0.1,0.096],[0.505,0.064,0.074],[0.53,0.047,0.056]],
+  thigh:[[-0.06,0.07,0.08],[0.03,0.086,0.09],[0.12,0.092,0.085],[0.25,0.088,0.077],[0.40,0.08,0.069],[0.58,0.069,0.06],[0.74,0.058,0.052],[0.84,0.051,0.047],[0.92,0.054,0.045],[0.98,0.049,0.043],[1.02,0.044,0.041]],
+  shank:[[-0.03,0.04,0.04],[0.05,0.046,0.05],[0.12,0.044,0.064],[0.22,0.040,0.069],[0.32,0.037,0.062],[0.45,0.033,0.048],[0.62,0.029,0.036],[0.80,0.026,0.029],[0.93,0.027,0.031],[1.0,0.029,0.032]],
+  uarm:[[-0.07,0.045,0.05],[0.0,0.056,0.058],[0.09,0.05,0.052],[0.22,0.044,0.046],[0.42,0.046,0.041],[0.62,0.04,0.038],[0.82,0.033,0.033],[0.95,0.03,0.031],[1.02,0.029,0.029]],
+  farm:[[-0.02,0.03,0.031],[0.1,0.036,0.035],[0.25,0.037,0.033],[0.45,0.031,0.029],[0.7,0.025,0.023],[0.92,0.021,0.02],[1.0,0.02,0.019]],
+  hand:[[0,0.018,0.017],[0.12,0.022,0.021],[0.3,0.024,0.021],[0.5,0.018,0.016],[0.72,0.014,0.012],[0.9,0.010,0.009],[1.0,0.006,0.006]]
+};
+const LEN={thigh:BODY.Lth,shank:BODY.Lsh,uarm:BODY.Lua,farm:BODY.Lfa,hand:BODY.Lha};
+// head + neck outline in the head frame: [along axis from C7, anterior]
+// head + neck in the head frame [along the axis from C7, anterior]. Proportions: chin-to-vertex ~0.23 m,
+// glabella-to-back ~0.195 m, eyes just above mid-height, ear between brow and nose base.
+const HEAD=[[-0.05,0.072],[0.0,0.066],[0.03,0.064],[0.045,0.07],[0.055,0.075],[0.06,0.086],[0.062,0.1],[0.065,0.111],[0.075,0.12],[0.088,0.122],
+  [0.098,0.116],[0.106,0.121],[0.113,0.123],[0.118,0.119],[0.124,0.123],[0.132,0.122],[0.14,0.118],[0.145,0.128],[0.153,0.142],[0.163,0.138],
+  [0.18,0.128],[0.195,0.122],[0.207,0.128],[0.217,0.127],[0.235,0.12],[0.255,0.105],[0.272,0.078],[0.285,0.04],[0.291,0.0],[0.29,-0.03],
+  [0.28,-0.058],[0.262,-0.078],[0.235,-0.09],[0.205,-0.092],[0.175,-0.085],[0.15,-0.072],[0.12,-0.058],[0.08,-0.052],[0.03,-0.054],[-0.05,-0.065]];
+const HAIR=[[0.248,0.118],[0.262,0.108],[0.278,0.082],[0.291,0.043],[0.298,0.0],[0.297,-0.033],[0.287,-0.064],[0.268,-0.085],[0.238,-0.098],[0.205,-0.1],[0.172,-0.093],[0.145,-0.08],[0.128,-0.07],
+  [0.14,-0.06],[0.165,-0.055],[0.19,-0.045],[0.205,-0.02],[0.207,0.01],[0.2,0.035],[0.172,0.04],[0.17,0.052],[0.205,0.062],[0.225,0.082],[0.238,0.106]];
+const FOOT=[[-0.035,0.035],[-0.062,0.0],[-0.072,-0.04],[-0.06,-0.07],[-0.02,-0.078],[0.06,-0.078],[0.13,-0.076],[0.175,-0.068],[0.198,-0.058],[0.192,-0.045],
+  [0.165,-0.036],[0.12,-0.022],[0.07,-0.004],[0.04,0.02],[0.032,0.04]];
+const SKIN={n:['#8f553a','#d4976f','#f2c4a0','#b06a4a'],f:['#6e3f2b','#a56d50','#c38e6e','#8a5038'],line:'rgba(84,40,24,.5)'};
+const SUIT={main:'#14306e',stripe:'#e8b417'};
+let VIEW={s:100,ox:0,oy:0}; // world->screen: X=ox+x*s, Y=oy-y*s
+const SX=x=>VIEW.ox+x*VIEW.s, SY=y=>VIEW.oy-y*VIEW.s;
+function smoothPath(g,P,closed=true){
+  const n=P.length;g.beginPath();
+  if(!closed){g.moveTo(P[0][0],P[0][1]);for(let i=1;i<n-1;i++){const m=[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2];g.quadraticCurveTo(P[i][0],P[i][1],m[0],m[1])}g.lineTo(P[n-1][0],P[n-1][1]);return}
+  const m0=[(P[n-1][0]+P[0][0])/2,(P[n-1][1]+P[0][1])/2];g.moveTo(m0[0],m0[1]);
+  for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];g.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}
+  g.closePath();
+}
+// local (along, anterior) -> screen for a segment with origin p, axis angle b, anterior sign sg
+function segXf(p,b,sg){
+  const c=Math.cos(b),s=Math.sin(b),nx=sg>0?s:-s,ny=sg>0?-c:c; // anterior normal
+  return(t,a)=>[SX(p[0]+c*t+nx*a),SY(p[1]+s*t+ny*a)];
+}
+function limbPts(kind,p,b,sg,len,scale=1){
+  const X=segXf(p,b,sg),R=PROF[kind],pts=[];
+  const L=len||LEN[kind]||1,abs=kind==='trunk';
+  const tt=r=>abs?r[0]:r[0]*L;
+  for(const r of R)pts.push(X(tt(r),r[1]*scale));
+  const e=R[R.length-1];pts.push(X(tt(e)+Math.min(e[1],e[2])*0.9,(e[1]-e[2])/2));
+  for(let i=R.length-1;i>=0;i--)pts.push(X(tt(R[i]),-R[i][2]*scale));
+  const f=R[0];pts.push(X(tt(f)-Math.min(f[1],f[2])*0.9,(f[1]-f[2])/2));
+  return{pts,X};
+}
+const LIGHT=[-0.35,0.94];
+function shade(g,X,side,mid,w,sg,b){
+  // gradient across the limb, lit side toward the light
+  const c=Math.cos(b),s=Math.sin(b),nx=sg>0?s:-s,ny=sg>0?-c:c,dot=nx*LIGHT[0]+ny*LIGHT[1];
+  const a=dot>=0?1:-1,p0=X(mid,-a*w),p1=X(mid,a*w),col=SKIN[side];
+  const gr=g.createLinearGradient(p0[0],p0[1],p1[0],p1[1]);
+  gr.addColorStop(0,col[0]);gr.addColorStop(0.18,col[3]||col[0]);gr.addColorStop(0.5,col[1]);gr.addColorStop(0.8,col[2]);gr.addColorStop(1,col[1]);
+  const sh=g.createLinearGradient(p0[0],p0[1],p1[0],p1[1]); // cool rim light from the pool + soft specular sheen
+  sh.addColorStop(0,'rgba(150,205,240,0.30)');sh.addColorStop(0.13,'rgba(150,205,240,0)');sh.addColorStop(0.6,'rgba(255,240,226,0)');
+  sh.addColorStop(0.77,'rgba(255,244,232,0.34)');sh.addColorStop(0.9,'rgba(255,240,226,0)');gr.sheen=sh;return gr;
+}
+function fillSeg(g,pts,fill){smoothPath(g,pts);g.fillStyle=fill;g.fill();if(fill.sheen&&!LITE){g.fillStyle=fill.sheen;g.fill()}}
+let LITE=false,OUCH=0;
+const LW=()=>Math.max(1.4,VIEW.s*0.014);
+function strokeShape(g,sh){
+  g.lineWidth=LW();g.strokeStyle=SKIN.line;g.lineJoin='round';g.lineCap='round';
+  if(sh.skip){const n=sh.pts.length,k=sh.skip,sub=sh.pts.slice(k,n-1-k);smoothPath(g,sub,false)}else smoothPath(g,sh.pts);
+  g.stroke();
+}
+function detail(g,X,list,alpha,width){ // subtle anatomical contour lines
+  g.save();g.strokeStyle=`rgba(90,42,26,${alpha})`;g.lineWidth=Math.max(0.6,VIEW.s*(width||0.006));g.lineCap='round';
+  for(const L of list){smoothPath(g,L.map(q=>X(q[0],q[1])),false);g.stroke()}g.restore();
+}
+function limbShape(g,f,s,kind){
+  const J=f[s];let p,b,len,sg=-1;
+  if(kind==='thigh'){p=f.H;b=J.bth}else if(kind==='shank'){p=J.K;b=J.bsh}
+  else if(kind==='uarm'){p=f.SH;b=J.bua}else if(kind==='farm'){p=J.E;b=J.bfa}else{p=J.W;b=J.bha}
+  if(kind==='hand'){len=BODY.Lha*(1-0.38*(f.grip||0))}
+  const{pts,X}=limbPts(kind,p,b,sg,len),L=len||LEN[kind];
+  return{kind,s,pts,X,L,fill:shade(g,X,s,L*0.4,0.06,sg,b),skip:(kind==='thigh'||kind==='uarm')?2:0};
+}
+function footShape(g,f,s){
+  const J=f[s],X=(x,y)=>{const w=J.fp(x,y);return[SX(w[0]),SY(w[1])]},pts=FOOT.map(q=>X(q[0],q[1]));
+  const col=SKIN[s],a=X(0.06,0.04),b=X(0.06,-0.08),gr=g.createLinearGradient(b[0],b[1],a[0],a[1]);
+  gr.addColorStop(0,col[0]);gr.addColorStop(0.6,col[1]);gr.addColorStop(1,col[2]);
+  return{kind:'foot',s,pts,X,fill:gr};
+}
+function drawChain(g,shapes){
+  for(const sh of shapes)strokeShape(g,sh);
+  for(const sh of shapes){fillSeg(g,sh.pts,sh.fill);
+    if(OUCH>0&&/trunk|thigh|uarm|head/.test(sh.kind)){smoothPath(g,sh.pts);g.fillStyle=`rgba(235,55,45,${0.32*OUCH})`;g.fill()}} // stinging red skin after a slap
+  for(const sh of shapes)decorate(g,sh);
+}
+function decorate(g,sh){
+  const{X,L,kind,s}=sh,al=s==='f'?0.09:0.15;
+  if(kind==='thigh')detail(g,X,[[[L*0.55,0.065],[L*0.8,0.045],[L*0.92,0.05]],[[L*0.88,0.052],[L*0.96,0.058],[L*1.0,0.048]]],al);
+  if(kind==='shank')detail(g,X,[[[L*0.12,-0.058],[L*0.3,-0.06],[L*0.5,-0.044]],[[L*0.08,0.032],[L*0.4,0.033],[L*0.85,0.022]]],al*0.8);
+  if(kind==='uarm')detail(g,X,[[[L*0.02,0.05],[L*0.2,0.025],[L*0.38,-0.035]],[[L*0.5,0.034],[L*0.7,0.032],[L*0.85,0.026]]],al*0.9);
+  if(kind==='foot')detail(g,X,[[[-0.02,0.012],[0.0,-0.012],[-0.03,-0.032]]],al);
+  if(kind==='thigh'&&s==='n'){ // brief over the top of the near thigh
+    g.save();smoothPath(g,sh.pts);g.clip();g.fillStyle=SUIT.main;g.beginPath();
+    const q=[X(-0.25,0.15),X(-0.02,0.15),X(0.04,0.0),X(0.075,-0.15),X(-0.25,-0.15)];g.moveTo(q[0][0],q[0][1]);for(const z of q)g.lineTo(z[0],z[1]);g.fill();g.restore();
+  }
+}
+function trunkShape(g,f){const{pts,X}=limbPts('trunk',f.H,f.bt,1);return{kind:'trunk',pts,X,fill:shade(g,X,'n',0.25,0.11,1,f.bt)}}
+function headShape(g,f){const X=segXf(f.N,f.bh,1),c=X(0.2,0.04),r=VIEW.s*0.2,gr=g.createRadialGradient(c[0],c[1],r*0.05,c[0],c[1],r);
+  gr.addColorStop(0,SKIN.n[2]);gr.addColorStop(0.45,SKIN.n[1]);gr.addColorStop(0.85,SKIN.n[3]);gr.addColorStop(1,SKIN.n[0]);
+  const sh=g.createLinearGradient(...X(0.2,-0.12),...X(0.2,0.16));sh.addColorStop(0,'rgba(150,205,240,0.25)');sh.addColorStop(0.15,'rgba(150,205,240,0)');sh.addColorStop(1,'rgba(150,205,240,0)');gr.sheen=sh;
+  return{kind:'head',pts:HEAD.map(q=>X(q[0],q[1])),X,fill:gr}}
+function drawTrunkDetail(g,f,T){
+  const X=T.X,pts=T.pts;
+  detail(g,X,[[[0.33,0.075],[0.35,0.118],[0.37,0.124]],[[0.27,0.11],[0.2,0.104],[0.12,0.1]],[[0.43,-0.06],[0.36,-0.095],[0.3,-0.085]],
+    [[0.25,0.03],[0.2,0.075],[0.16,0.09]]],0.1);
+  g.save();smoothPath(g,pts);g.clip();
+  const q=[X(0.035,0.3),X(0.105,-0.3),X(-0.4,-0.3),X(-0.4,0.3)];g.beginPath();g.moveTo(q[0][0],q[0][1]);for(const z of q)g.lineTo(z[0],z[1]);g.fillStyle=SUIT.main;g.fill();
+  const r=[X(0.035,0.3),X(0.105,-0.3),X(0.09,-0.3),X(0.02,0.3)];g.beginPath();g.moveTo(r[0][0],r[0][1]);for(const z of r)g.lineTo(z[0],z[1]);g.fillStyle=SUIT.stripe;g.fill();
+
+  g.restore();
+}
+function drawFace(g,f,Hd){
+  const X=Hd.X;g.save();const rot=-(f.bh-Math.PI/2),S=VIEW.s;
+  // hair first so the ear sits on top of it
+  smoothPath(g,HAIR.map(q=>X(q[0],q[1])));const hg=g.createLinearGradient(...X(0.17,-0.1),...X(0.29,0.1));hg.addColorStop(0,'#0f0907');hg.addColorStop(0.55,'#2a1a12');hg.addColorStop(0.8,'#5a3d2a');hg.addColorStop(1,'#2a1a12');
+  g.fillStyle=hg;g.fill();
+  g.strokeStyle='rgba(170,130,100,.22)';g.lineWidth=Math.max(0.7,S*0.004);
+  for(let k=0;k<4;k++){smoothPath(g,[X(0.25-k*0.012,0.1-k*0.012),X(0.282-k*0.01,0.03-k*0.006),X(0.28-k*0.012,-0.04),X(0.25-k*0.014,-0.08+k*0.004)],false);g.stroke()}
+  // ear
+  const e=X(0.175,-0.014);g.fillStyle='#c98762';g.beginPath();g.ellipse(e[0],e[1],S*0.018,S*0.031,rot,0,7);g.fill();
+  g.strokeStyle='rgba(110,55,35,.45)';g.lineWidth=Math.max(0.7,S*0.004);g.stroke();
+  detail(g,X,[[[0.195,-0.01],[0.18,-0.027],[0.16,-0.019],[0.162,-0.004]]],0.45,0.004);
+  // jaw line, cheek warmth, eye socket
+  detail(g,X,[[[0.125,-0.02],[0.095,0.02],[0.078,0.075]]],0.09,0.008);
+  const ck=X(0.15,0.09),cg=g.createRadialGradient(ck[0],ck[1],0,ck[0],ck[1],S*0.035);cg.addColorStop(0,'rgba(215,110,90,.16)');cg.addColorStop(1,'rgba(215,110,90,0)');g.fillStyle=cg;g.beginPath();g.arc(ck[0],ck[1],S*0.035,0,7);g.fill();
+  const so=X(0.195,0.1),sg=g.createRadialGradient(so[0],so[1],0,so[0],so[1],S*0.025);sg.addColorStop(0,'rgba(120,60,40,.22)');sg.addColorStop(1,'rgba(120,60,40,0)');g.fillStyle=sg;g.beginPath();g.arc(so[0],so[1],S*0.025,0,7);g.fill();
+  // eye, lid, brow
+  const ey=X(0.19,0.108);g.fillStyle='#f3ebe5';g.beginPath();g.ellipse(ey[0],ey[1],S*0.0055,S*0.010,rot,0,7);g.fill();
+  const ir=X(0.19,0.112);g.fillStyle='#2a1a12';g.beginPath();g.ellipse(ir[0],ir[1],S*0.005,S*0.0055,rot,0,7);g.fill();
+  detail(g,X,[[[0.197,0.097],[0.198,0.108],[0.194,0.117]]],0.55,0.0055);
+  g.save();g.strokeStyle='rgba(45,28,18,.5)';g.lineWidth=Math.max(0.8,S*0.007);g.lineCap='round';smoothPath(g,[X(0.206,0.096),X(0.211,0.11),X(0.209,0.124)],false);g.stroke();g.restore();
+  // nostril, lips, mouth
+  detail(g,X,[[[0.142,0.12],[0.147,0.128]]],0.45,0.005);
+  g.fillStyle='rgba(165,78,68,.38)';smoothPath(g,[X(0.106,0.12),X(0.113,0.123),X(0.118,0.119),X(0.124,0.123),X(0.131,0.121),X(0.118,0.111)]);g.fill();
+  detail(g,X,[[[0.118,0.106],[0.118,0.12]]],0.38,0.004);
+  if(f.ouch>0.3){const m=X(0.112,0.118);g.fillStyle='#3a1410';g.beginPath();g.ellipse(m[0],m[1],S*0.018,S*0.012,rot,0,7);g.fill();
+    g.strokeStyle='rgba(45,28,18,.7)';g.lineWidth=Math.max(1,S*0.007);smoothPath(g,[X(0.222,0.098),X(0.23,0.112),X(0.226,0.128)],false);g.stroke()}
+  g.restore();
+}
+/* soft contact shadow cast by `casters` onto `receivers` only (shadow-offset trick: works on every browser) */
+function occlude(g,receivers,casters,strength){
+  if(LITE)return;const OFF=20000;g.save();
+  g.beginPath();for(const r of receivers){const P=r.pts,n=P.length;g.moveTo((P[n-1][0]+P[0][0])/2,(P[n-1][1]+P[0][1])/2);
+    for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];g.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}g.closePath()}
+  g.clip();
+  g.shadowColor=`rgba(45,20,8,${strength||0.42})`;g.shadowBlur=VIEW.s*0.07;g.shadowOffsetX=OFF+VIEW.s*0.012;g.shadowOffsetY=VIEW.s*0.02;
+  g.translate(-OFF,0);g.fillStyle='#000';
+  g.beginPath();for(const c of casters){const P=c.pts,n=P.length;g.moveTo((P[n-1][0]+P[0][0])/2,(P[n-1][1]+P[0][1])/2);
+    for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];g.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}g.closePath()}
+  g.fill();g.restore();
+}
+function drawDiver(g,f){
+  // far side first, near side last; each chain gets one continuous outline; contact shadows between layers
+  const fa=['uarm','farm','hand'].map(k=>limbShape(g,f,'f',k)),fl=[limbShape(g,f,'f','thigh'),limbShape(g,f,'f','shank'),footShape(g,f,'f')];
+  drawChain(g,fa);occlude(g,fa,fl,0.3);drawChain(g,fl);
+  const T=trunkShape(g,f),Hd=headShape(g,f);
+  occlude(g,fa.concat(fl),[T,Hd],0.38);
+  drawChain(g,[T,Hd]);drawTrunkDetail(g,f,T);drawFace(g,f,Hd);
+  const nl=[limbShape(g,f,'n','thigh'),limbShape(g,f,'n','shank'),footShape(g,f,'n')];
+  occlude(g,[T,Hd].concat(fl,fa),nl,0.4);drawChain(g,nl);
+  const na=['uarm','farm','hand'].map(k=>limbShape(g,f,'n',k));
+  occlude(g,[T,Hd].concat(nl,fl,fa),na,0.42);drawChain(g,na);
+}
+
+/* ===== Splashy: game ===== */
+const T={
+ en:{title:'Splashy',sub:'Springboard & platform \u00b7 forward group, tuck',
+  how:'The diver runs in, hurdles and takes off by himself. Then <b>hold</b> (anywhere on the screen, or Space) to <b>tuck</b> and <b>release</b> to <b>open</b>. Tucking spins him faster, opening slows him down \u2014 the angular momentum from the takeoff never changes. <b>Open a little early</b>: like a real diver he then unbends gradually to line up a vertical entry. Open too late and nothing can stop the spin. You can already hold as he leaves the board.',
+  pick:'Takeoff (how much spin)',splat:'SPLAT!',ouch:'OUCH!',howS:'Hold anywhere to tuck, release to open. Open a little early \u2014 he unbends gradually to line up a vertical entry.',speed:'Game speed',go:'Dive!',hold:'HOLD',holdHint:'Hold to tuck \u00b7 release to open',
+  turns:'somersaults',again:'Dive again',replay:'Slow-motion replay',menu:'Change dive',share:'\ud83d\udce4 Share score',lang:'\u4e2d\u6587',
+  judges:'Judges (top 2 and bottom 2 dropped)',dd:'DD',score:'Score',best:'Best',newBest:'New best!',
+  headFirst:'head-first',feetFirst:'feet-first',vertical:'vertical',short:d=>`${d}\u00b0 short`,over:d=>`${d}\u00b0 over`,
+  rip:'rip entry \u2014 almost no splash!',small:'small splash',med:'some splash',big:'big splash',huge:'huge splash',
+  tucked:'still tucked at entry',piked:'not fully open at entry',late:'opened very late',flat:'flat entry \u2014 failed dive',
+  aimed:a=>`Announced ${a}`,phys:'Physics',L:'L',I:'I',w:'\u03c9',replaying:'REPLAY \u00b7 \u00bc speed',tap:'tap to skip',
+  nm:n=>som(n)+' somersaults',height:'Height',ht:h=>h===3?'3 m board':h+' m',jit:p=>p>=0?`takeoff ${p}% higher than usual`:`takeoff ${-p}% lower than usual`,prep:'Preparing\u2026',sp:['50%','75%','100%'],sound:'Sound',on:'on',off:'off',
+  name:n=>n===0?'Forward jump':n===1?'Forward dive':'Forward '+som(n)+(n>3?' somersaults':' somersault'+(n===2?'':'s')),pos:'tuck',
+  chal:(s)=>`A friend scored ${s}. Can you beat it?`,chalWin:s=>`You beat your friend's ${s}!`,
+  sh:{alt:'Score picture',hint:'Long-press or right-click the picture to save it, then send it to friends.',save:'Save picture',copy:'Copy challenge link',share:'Share\u2026',close:'Close',copied:'Link copied. Paste it to a friend.',msg:'Beat my dive in Splashy:'},
+  pScore:'points',pScan:'Scan to try this dive',pCan:'Can you beat it?',credit:'Physics: angular momentum is conserved in flight; segment data after de Leva (1996).'},
+ zh:{title:'\u6c34\u82b1',sub:'\u8df3\u677f\u4e0e\u8df3\u53f0 \u00b7 \u5411\u524d\u7ec4 \u00b7 \u62b1\u819d',
+  how:'\u8fd0\u52a8\u5458\u4f1a\u81ea\u5df1\u52a9\u8dd1\u3001\u8d77\u8df3\u3002\u817e\u7a7a\u540e<b>\u6309\u4f4f</b>\uff08\u5c4f\u5e55\u4efb\u610f\u5904\u6216\u7a7a\u683c\u952e\uff09<b>\u62b1\u819d\u56e2\u8eab</b>\uff0c<b>\u677e\u5f00</b>\u5c31<b>\u6253\u5f00\u8eab\u4f53</b>\u3002\u56e2\u8eab\u8f6c\u5f97\u5feb\uff0c\u6253\u5f00\u8f6c\u5f97\u6162\u2014\u2014\u8d77\u8df3\u65f6\u83b7\u5f97\u7684\u89d2\u52a8\u91cf\u59cb\u7ec8\u4e0d\u53d8\u3002<b>\u7a0d\u65e9\u4e00\u70b9\u6253\u5f00</b>\uff1a\u4ed6\u4f1a\u50cf\u771f\u6b63\u7684\u8fd0\u52a8\u5458\u4e00\u6837\u9010\u6e10\u4f38\u5c55\u8eab\u4f53\uff0c\u5bf9\u51c6\u5782\u76f4\u5165\u6c34\u3002\u6253\u5f00\u592a\u665a\u5c31\u505c\u4e0d\u4f4f\u4e86\u3002\u79bb\u677f\u7684\u4e00\u77ac\u95f4\u5c31\u53ef\u4ee5\u6309\u4f4f\u3002',
+  pick:'\u8d77\u8df3\u65cb\u8f6c\u91cf',splat:'\u556a\uff01',ouch:'\u54ce\u54df\uff01',howS:'\u6309\u4f4f\u5c4f\u5e55\u56e2\u8eab\uff0c\u677e\u5f00\u6253\u5f00\u3002\u7a0d\u65e9\u4e00\u70b9\u6253\u5f00\u2014\u2014\u4ed6\u4f1a\u9010\u6e10\u4f38\u5c55\uff0c\u5bf9\u51c6\u5782\u76f4\u5165\u6c34\u3002',speed:'\u6e38\u620f\u901f\u5ea6',go:'\u5f00\u59cb\u8df3\u6c34',hold:'\u6309\u4f4f',holdHint:'\u6309\u4f4f\u56e2\u8eab \u00b7 \u677e\u5f00\u6253\u5f00',
+  turns:'\u5468',again:'\u518d\u8df3\u4e00\u6b21',replay:'\u6162\u52a8\u4f5c\u56de\u653e',menu:'\u6362\u52a8\u4f5c',share:'\ud83d\udce4 \u6652\u6210\u7ee9',lang:'English',
+  judges:'\u88c1\u5224\u6253\u5206\uff08\u53bb\u6389\u4e24\u4e2a\u6700\u9ad8\u5206\u548c\u4e24\u4e2a\u6700\u4f4e\u5206\uff09',dd:'\u96be\u5ea6\u7cfb\u6570',score:'\u5f97\u5206',best:'\u6700\u4f73',newBest:'\u65b0\u7eaa\u5f55\uff01',
+  headFirst:'\u5934\u5148\u5165\u6c34',feetFirst:'\u811a\u5148\u5165\u6c34',vertical:'\u5782\u76f4',short:d=>`\u5dee${d}\u00b0`,over:d=>`\u8fc7${d}\u00b0`,
+  rip:'\u538b\u6c34\u82b1\u2014\u2014\u51e0\u4e4e\u6ca1\u6709\u6c34\u82b1\uff01',small:'\u6c34\u82b1\u5f88\u5c0f',med:'\u6709\u4e9b\u6c34\u82b1',big:'\u6c34\u82b1\u5f88\u5927',huge:'\u5de8\u5927\u6c34\u82b1',
+  tucked:'\u5165\u6c34\u65f6\u4ecd\u5728\u56e2\u8eab',piked:'\u5165\u6c34\u65f6\u8eab\u4f53\u6ca1\u6709\u5b8c\u5168\u6253\u5f00',late:'\u6253\u5f00\u592a\u665a',flat:'\u62cd\u6c34\u2014\u2014\u52a8\u4f5c\u5931\u8d25',
+  aimed:a=>`\u7533\u62a5\u52a8\u4f5c ${a}`,phys:'\u7269\u7406',L:'L',I:'I',w:'\u03c9',replaying:'\u56de\u653e \u00b7 \u00bc\u901f',tap:'\u70b9\u51fb\u8df3\u8fc7',
+  nm:n=>'\u7ffb\u817e'+somZh(n),height:'\u9ad8\u5ea6',ht:h=>h===3?'3\u7c73\u8df3\u677f':h+'\u7c73\u8df3\u53f0',jit:p=>p>=0?`\u8d77\u8df3\u6bd4\u5e73\u65f6\u9ad8${p}%`:`\u8d77\u8df3\u6bd4\u5e73\u65f6\u4f4e${-p}%`,prep:'\u51c6\u5907\u4e2d\u2026',sp:['50%','75%','100%'],sound:'\u58f0\u97f3',on:'\u5f00',off:'\u5173',
+  name:n=>n===0?'\u5411\u524d\u8df3':n===1?'\u5411\u524d\u8df3\u6c34':'\u5411\u524d\u7ffb\u817e'+somZh(n),pos:'\u62b1\u819d',
+  chal:s=>`\u597d\u53cb\u8df3\u51fa\u4e86 ${s} \u5206\uff0c\u4f60\u80fd\u8d85\u8fc7\u5417\uff1f`,chalWin:s=>`\u4f60\u8d85\u8fc7\u4e86\u597d\u53cb\u7684 ${s} \u5206\uff01`,
+  sh:{alt:'\u6210\u7ee9\u56fe\u7247',hint:'\u957f\u6309\u56fe\u7247\u4fdd\u5b58\uff0c\u6216\u76f4\u63a5\u53d1\u7ed9\u5fae\u4fe1\u597d\u53cb\u3002',save:'\u4fdd\u5b58\u56fe\u7247',copy:'\u590d\u5236\u6311\u6218\u94fe\u63a5',share:'\u5206\u4eab\u2026',close:'\u5173\u95ed',copied:'\u94fe\u63a5\u5df2\u590d\u5236\uff0c\u7c98\u8d34\u7ed9\u597d\u53cb\u5427\u3002',msg:'\u6765\u300a\u6c34\u82b1\u300b\u6311\u6218\u6211\uff1a'},
+  pScore:'\u5206',pScan:'\u626b\u7801\u6765\u8df3\u4e00\u4e2a',pCan:'\u4f60\u80fd\u8d85\u8fc7\u5417\uff1f',credit:'\u7269\u7406\uff1a\u817e\u7a7a\u4e2d\u89d2\u52a8\u91cf\u5b88\u6052\uff1b\u4eba\u4f53\u73af\u8282\u6570\u636e\u53c2\u7167 de Leva (1996)\u3002'}
+};
+function som(n){const w=Math.floor(n/2),h=n%2;return(w>0?String(w):'')+(h?'\u00bd':'')}
+function somZh(n){const nums=['','\u4e00','\u4e24','\u4e09','\u56db','\u4e94'],w=Math.floor(n/2),h=n%2;return(w>0?nums[w]+'\u5468':'')+(h?(w>0?'\u534a':'\u534a\u5468'):'')}
+let lang='en';try{lang=localStorage.getItem('diverLang')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en')}catch(e){}
+if(!T[lang])lang='en';
+const t=k=>T[lang][k];
+/* Degree of difficulty: World Aquatics somersault component A by height, plus a small allowance for the
+   tuck/entry components (approximation of the official tables). */
+const DDA={3:[1.0,1.3,1.3,1.5,1.8,2.2,2.3,2.8,2.9,3.5],5:[0.9,1.1,1.2,1.6,2.0,2.4,2.7,3.0,3.3,3.6],7.5:[1.0,1.3,1.3,1.5,1.8,2.2,2.3,2.8,3.5,3.5],10:[1.0,1.3,1.4,1.5,1.9,2.1,2.5,2.7,3.5,3.5]};
+const ddOf=(h,n)=>{n=Math.min(9,n);return Math.round((DDA[h][n]+((n===1||n%2===0)?0.1:0)+(n>=7?0.2:0))*10)/10};
+const HLIST=[3,5,7.5,10];
+const LVL={3:[3,5,7],5:[3,5,7],7.5:[5,7,9],10:[5,7,9]};
+const LEVELS=[0,1,2].map(i=>({get n(){return LVL[height][i]},get code(){return '10'+LVL[height][i]+'C'},get phi(){return 0.26+0.03*LVL[height][i]}}));
+let level=1,speedIx=0,height=3;const SPEEDS=[0.5,0.75,1.0];
+try{const v=JSON.parse(localStorage.getItem('diverSet')||'{}');if(v.level>=0&&v.level<3)level=v.level;if(v.speed>=0&&v.speed<3)speedIx=v.speed;if(HLIST.includes(v.height))height=v.height}catch(e){}
+function saveSet(){try{localStorage.setItem('diverSet',JSON.stringify({level,speed:speedIx,height}))}catch(e){}}
+let best={};try{best=JSON.parse(localStorage.getItem('diverBest')||'{}')||{}}catch(e){}
+const bestKey=()=>height+'m '+LEVELS[level].code;
+
+/* ---------- calibration: takeoff angular momentum for each dive ---------- */
+function lowestY(f){
+  let m=Math.min(f.top[1]-0.0,f.H[1]-0.12,f.SH[1]-0.11,f.N[1]-0.08);
+  for(const s of SIDES){const J=f[s];m=Math.min(m,J.toe[1],J.heel[1],J.fing[1],J.K[1]-0.05,J.A[1]-0.04,J.E[1]-0.04,J.W[1]-0.03)}
+  return m;
+}
+function flightFromTrack(tr,L){const T=tr.TO,st=mkFlight(T.C,T.V,T.bt,T.pose,L===undefined?T.L:L,JSON.parse(JSON.stringify(T.vel)));st.L0=st.L;return st}
+function predictOpen(st){ // look ahead: simulate the rest of the flight with each arm choice, pick the one that ends closer to vertical
+  const res={};
+  for(const up of [true,false]){
+    const c=JSON.parse(JSON.stringify(st));setTarget(c,poseLine(up),DUR_OPEN);
+    while(c.t<st.t+3){flightStep(c,1/240);if(lowestY(flightFK(c))<=0)break}
+    res[up]=Math.abs(wrapPi(Math.PI/2-c.bt-(up?Math.PI:0)));
+  }
+  return res[true]<=res[false];
+}
+const CAL_TUCK=0.10,CAL_OPEN=0.40; // a diver who tucks 0.1 s after takeoff and opens ~0.5 s before entry rips it
+function simDive(tr,L,tOpen,tTuck=CAL_TUCK){
+  const st=flightFromTrack(tr,L);setTarget(st,poseLine(true),DUR_LINE);let opened=false,tucked=false;const dt=1/600;
+  while(st.t<4){
+    if(!tucked&&st.t>=tTuck){setTarget(st,TUCK,DUR_TUCK);tucked=true}
+    if(!opened&&st.t>=tOpen){setTarget(st,poseLine(predictOpen(st)),DUR_OPEN);opened=true}
+    flightStep(st,dt);if(lowestY(flightFK(st))<=0)break;
+  }
+  return{phi:Math.PI/2-st.bt,t:st.t};
+}
+const LCAL={"3": [-30.8682, -51.6612, -72.5229], "5": [-30.1693, -50.5541, -70.9849], "10": [-36.9159, -51.8403, -66.7246], "7.5": [-42.193, -59.1967, -76.1823]};const CALV='v9'; // precomputed by calibrate(); recomputed only if missing
+
+function calibrate(h){
+  if(LCAL[h]&&LCAL[h].length===3){setHeight(h);return}
+  setHeight(h);LCAL[h]=[];
+  for(let lv=0;lv<3;lv++){
+    const n=LVL[h][lv],target=n*Math.PI,phi=0.26+0.03*n;
+    let Lg=20+8*n,lo=8,hi=160;
+    for(let round=0;round<3;round++){ // the takeoff track depends a little on L, so iterate
+      const tr=prepareTrack(h,phi,CFG.vy,-Lg),T0=Tcom(tr);
+      if(round>0){lo=Lg*0.9;hi=Lg*1.1}
+      for(let k=0;k<(round?11:16);k++){const m=(lo+hi)/2,r=simDive(tr,-m,T0-CAL_OPEN);if(r.phi>target)hi=m;else lo=m}
+      Lg=(lo+hi)/2;
+    }
+    LCAL[h][lv]=-Lg;
+  }
+  try{localStorage.setItem('diverCal'+CALV,JSON.stringify(LCAL))}catch(e){}
+}
+function Tcom(tr){const C=tr.TO.C,V=tr.TO.V;return(V[1]+Math.sqrt(V[1]*V[1]+2*G*(C[1]-1.0)))/G} // time for the COM to fall to 1 m above the water
+const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return clamp((u-3)*1.41,-2,2)};
+
+/* ---------- state ---------- */
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+var LOWQ=false;
+function resize(){DPR=Math.min(LOWQ?1.5:2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px'}
+addEventListener('resize',resize);resize();
+let mode='menu',simT=0,FL=null,held=false,heldSince=0,everTuck=false,openArms=true,releaseT=-1,entry=null,water=0,result=null;
+let REC=[],recNext=0,replayT=0,RP=null,lastDraw=null;
+const $=id=>document.getElementById(id);
+
+let JIT={vy:1,L:1};
+function startDive(){
+  mode='run';simT=0;FL=null;held=false;everTuck=false;entry=null;water=0;result=null;REC=[];recNext=0;releaseT=-1;
+  calibrate(height);
+  JIT=NOJIT?{vy:1,L:1}:{vy:1+0.03*gauss(),L:1+0.012*gauss()};
+  prepareTrack(height,LEVELS[level].phi,CFG.vy*JIT.vy,LCAL[height][level]*JIT.L);
+  $('menu').hidden=true;$('res').hidden=true;$('hud').hidden=false;$('holdbtn').hidden=false;
+  setHold(false);gc('diver-dive',1);A();
+}
+function setHold(v){
+  if(v===held)return;held=v;$('holdbtn').classList.toggle('on',v);
+  if(FL&&!entry){
+    if(v){setTarget(FL,TUCK,DUR_TUCK);everTuck=true;FL.co=null}
+    else if(everTuck){releaseT=FL.t;if(COME_OUT)startComeOut(FL);else{openArms=predictOpen(FL);setTarget(FL,poseLine(openArms),DUR_OPEN)}}
+  }
+}
+
+/* ---------- the come-out: how real divers line up a vertical entry ----------
+   Angular momentum can't be removed in the air, so divers manage the rate instead: they open early and
+   unbend the legs and hips gradually, staying partly closed (faster spin) for as long as needed, then extend
+   fully just before the water so the residual spin carries them to vertical at the moment the hands hit.
+   This look-ahead controller does the same: it simulates the rest of the flight and picks how much bend to keep. */
+let COME_OUT=true;
+const PMAX=0.92,EXT_T=0.24,DUR_EXT={hip:0.24,knee:0.22,ank:0.22,sh:0.26,el:0.24,wr:0.24,neck:0.24};
+function comeOutPose(p,up){const L=poseLine(up),T=TUCK,q=clonePose(L);
+  for(const s of SIDES){q[s].hip=lerp(L[s].hip,T[s].hip,p);q[s].knee=lerp(L[s].knee,T[s].knee,clamp(p*1.1,0,1));
+    if(up){q[s].sh=lerp(L[s].sh,2.0,p*0.5);q[s].el=lerp(L[s].el,0.4,p*0.5)}}
+  q.neck=lerp(L.neck,0.2,p);return q}
+function tToY(st,y){const V=st.V[1],C=st.C[1];return(V+Math.sqrt(Math.max(0,V*V+2*G*(C-y))))/G}
+function simCO(st,p,up,tExt){
+  const c=JSON.parse(JSON.stringify(st));setTarget(c,comeOutPose(p,up),DUR_OPEN);let ext=c.t>=tExt;if(ext)setTarget(c,poseLine(up),DUR_EXT);
+  const dt=1/150;
+  while(c.t<st.t+3){
+    if(!ext&&c.t>=tExt){setTarget(c,poseLine(up),DUR_EXT);ext=true}
+    flightStep(c,dt);if(c.C[1]<2.6&&lowestY(flightFK(c))<=0)break;
+  }
+  return Math.PI/2-c.bt;
+}
+function planComeOut(st){
+  const tE=st.t+tToY(st,1.05),tExt=Math.max(st.t,tE-EXT_T);let best=null;
+  for(const up of [true,false]){
+    const f0=simCO(st,0,up,tExt),f1=simCO(st,PMAX,up,tExt);
+    let m=Math.ceil((f0-0.25)/Math.PI);if((m%2===1)!==up)m++;const tg=m*Math.PI;
+    let cand;
+    if(tg<=f1+0.05){let lo=0,hi=PMAX;for(let k=0;k<5;k++){const mid=(lo+hi)/2;simCO(st,mid,up,tExt)<tg?lo=mid:hi=mid}
+      const pp=(lo+hi)/2;cand={p:pp,up,tExt,err:Math.abs(simCO(st,pp,up,tExt)-tg),m}}
+    else{const near=Math.round(f0/Math.PI);cand={p:0,up,tExt,err:Math.abs(f0-tg)+0.3,m}}
+    if(!best||cand.err<best.err-0.05||(Math.abs(cand.err-best.err)<=0.05&&cand.m<best.m))best=cand;
+  }
+  return best;
+}
+function startComeOut(st){
+  const pl=planComeOut(st);openArms=pl.up;st.co={p:pl.p,up:pl.up,tExt:pl.tExt,refine:[st.t+0.12,st.t+0.26],done:false};
+  setTarget(st,comeOutPose(pl.p,pl.up),DUR_OPEN);
+}
+function stepComeOut(st){
+  const co=st.co;if(!co||co.done)return;
+  if(st.t>=co.tExt){setTarget(st,poseLine(co.up),DUR_EXT);co.done=true;return}
+  if(co.refine.length&&st.t>=co.refine[0]){co.refine.shift();
+    const pl=planComeOut(st);if(pl.up===co.up&&Math.abs(pl.p-co.p)>0.03){co.p=pl.p;co.tExt=pl.tExt;setTarget(st,comeOutPose(pl.p,co.up),DUR_EXT)}}
+}
+
+/* legs-up control: near and through the entry the diver holds his legs on the vertical line over the
+   entry hole, bending a little at the hips (and letting the trunk counter-rotate, since L is conserved)
+   even when the upper body isn't perfectly straight */
+function legsVertical(st){
+  if(st.co&&!st.co.done)return;
+  const near=entry?1:clamp(1-(tToY(st,1.0)-0.05)/0.3,0,1);if(near<=0)return;
+  if(st.lvT&&st.t-st.lvT<0.03)return;st.lvT=st.t;
+  const phi=Math.PI/2-st.bt,headFirst=Math.abs(wrapPi(phi-Math.PI))<Math.PI/2;
+  const dir=headFirst?Math.PI/2:-Math.PI/2,hd=wrapPi(dir-st.bt-Math.PI);
+  if(entry){if(!st.saved){st.saved=1;retarget(st,'hip',0.02,0.3);retarget(st,'knee',0.02,0.3)}return}
+  const tgt=lerp(0.02,clamp(hd,-0.3,0.35),near);retarget(st,'hip',tgt,0.16);
+}
+
+/* ---------- a bad entry: SPLAT! ---------- */
+function drawComic(g,E,tau,f){
+  if(!E||!E.flop||tau<0)return;const S=VIEW.s;g.save();
+  // SPLAT! / OUCH! pop-up
+  if(tau<1.4){const u=clamp(tau/0.25,0,1),sc=u<1?1.7*u-0.7*u*u*u+0.0:1,al=clamp((1.4-tau)/0.4,0,1);
+    const x=SX(E.x+0.3),y=SY(1.5);g.translate(x,y);g.rotate(-0.18);g.scale(sc,sc);g.globalAlpha=al;
+    const word=t(E.kind==='tuck'?'ouch':'splat');g.font=`900 ${S*0.55}px system-ui,"PingFang SC","Microsoft YaHei",sans-serif`;g.textAlign='center';
+    g.lineJoin='round';g.lineWidth=S*0.09;g.strokeStyle='#1b1b2a';g.strokeText(word,0,0);g.fillStyle='#ffd84d';g.fillText(word,0,0);
+    // burst lines
+    g.strokeStyle='#fff';g.lineWidth=S*0.03;for(let i=0;i<9;i++){const a=i/9*6.283;g.beginPath();g.moveTo(Math.cos(a)*S*1.25,Math.sin(a)*S*0.6);g.lineTo(Math.cos(a)*S*1.6,Math.sin(a)*S*0.8);g.stroke()}
+    g.setTransform(1,0,0,1,0,0);
+  }
+  g.restore();
+}
+function star(g,x,y,r,c){g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*0.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fill()}
+
+/* ---------- simulation ---------- */
+const SUB=1/600;
+function record(){
+  if(simT<recNext)return;recNext=simT+1/240;
+  const s=curState();REC.push({t:simT,H:s.H.slice(),bt:s.bt,pose:clonePose(s.pose),d:s.d,grip:s.grip});
+}
+function curState(){
+  if(!FL){const a=approach(Math.min(simT,TTO));return{H:a.H,bt:a.bt,pose:a.pose,d:a.d,grip:0}}
+  const f0=FK(FL.pose,[0,0],FL.bt);
+  return{H:[FL.C[0]-f0.com[0],FL.C[1]-f0.com[1]],bt:FL.bt,pose:FL.pose,d:boardD(simT,0),grip:gripOf(FL.pose)};
+}
+const gripOf=p=>clamp((p.n.hip-1.7)/0.8,0,1);
+function stepSim(dt){
+  let left=dt;
+  while(left>1e-9){
+    const h=Math.min(SUB,left);left-=h;
+    if(!FL){
+      simT+=h;
+      if(simT>=TTO){FL=flightFromTrack(TRACK);simT=TTO;FL.t=0;
+        if(held){setTarget(FL,TUCK,DUR_TUCK);everTuck=true}else setTarget(FL,poseLine(true),DUR_LINE);sndBoard(CFG.spring?1:0.4)}
+      if(simT>=TH1&&simT-h<TH1)sndBoard(CFG.spring?0.7:0.35);
+    }else{
+      simT+=h;
+      if(AUTO&&!entry){if(!everTuck&&FL.t>=AUTO[0])setHold(true);if(held&&FL.t>=AUTO[1])setHold(false)}
+      if(!entry&&!held)stepComeOut(FL);
+      if(!held&&everTuck)legsVertical(FL);
+      flightStep(FL,h);
+      if(entry){FL.V[0]*=Math.exp(-3*h);FL.V[1]=FL.V[1]*Math.exp(-2.6*h)+G*h*0.92;FL.L*=Math.exp(-14*h);water+=h;
+        // underwater "save": water drag stops the spin and the diver streamlines toward the vertical line of his entry
+        const up=entry.headFirst?-Math.PI/2:Math.PI/2,tg=up+2*Math.PI*Math.round((FL.bt-up)/(2*Math.PI));FL.bt+=(tg-FL.bt)*(1-Math.exp(-5*h))}
+      else{const f=flightFK(FL);if(lowestY(f)<=0)doEntry(f)}
+    }
+    record();
+  }
+}
+function doEntry(f){
+  const st=FL,phiT=Math.PI/2-st.bt;
+  const sh=[(f.n.A[0]+f.f.A[0])/2,(f.n.A[1]+f.f.A[1])/2],up=[f.SH[0]-sh[0],f.SH[1]-sh[1]];
+  let pa=Math.atan2(up[0],up[1]);pa+=2*Math.PI*Math.round((phiT-pa)/(2*Math.PI));
+  const hT=Math.max(0,Math.round(pa/Math.PI)),dev=(pa-hT*Math.PI)*180/Math.PI;
+  const headFirst=hT%2===1,ul=Math.hypot(up[0],up[1]),u=[up[0]/ul,up[1]/ul],lead=headFirst?[-u[0],-u[1]]:u;
+  const lead2=headFirst?u:u.map(v=>-v); // direction from trailing to leading end (head-first: toward the head)
+  const vl=Math.hypot(st.V[0],st.V[1]),align=Math.acos(clamp((lead2[0]*st.V[0]+lead2[1]*st.V[1])/vl,-1,1))*180/Math.PI;
+  const hip=(st.pose.n.hip+st.pose.f.hip)/2,knee=(st.pose.n.knee+st.pose.f.knee)/2;
+  const bent=clamp((hip-0.25)/1.4,0,1)+0.5*clamp((knee-0.25)/1.4,0,1);
+  const S=clamp(Math.pow(align/32,1.35)+bent*0.9+0.04,0.05,1.7);
+  const lineup=everTuck?(releaseT<0?0:st.t-releaseT):st.t;
+  // judges' award
+  const ad=Math.abs(dev);let aw=10-0.075*Math.pow(ad,1.2),notes=[];
+  if(hip>0.45)aw-=Math.min(4,(hip-0.45)*3);
+  if(hip>1.6){aw=Math.min(aw,2);notes.push('tucked')}else if(hip>0.45||knee>0.5)notes.push('piked');
+  if(everTuck&&lineup<0.16&&hip<=1.6){aw-=(0.16-lineup)*7;notes.push('late')}
+  aw-=Math.min(1.6,S*1.1);
+  let failed=false;if(ad>62){aw=Math.min(aw,0.5);failed=true}
+  aw=clamp(aw,0,10);
+  const rnd=mulberry(Date.now()&0xffffff),J=[];
+  for(let i=0;i<7;i++){const v=aw+(rnd()+rnd()+rnd()-1.5)*0.55;J.push(clamp(Math.round(v*2)/2,0,10))}
+  const sorted=J.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]),keep=new Set(sorted.slice(2,5).map(x=>x[1]));
+  const sum=sorted.slice(2,5).reduce((a,x)=>a+x[0],0),dd=ddOf(height,hT),total=Math.round(sum*dd*100)/100;
+  entry={x:clamp((f.top[0]+sh[0])/2,-1,20),t:simT,S,seed:(Math.random()*1e9)|0,headFirst};
+  const r={hT,dev,headFirst,S,align,hip,knee,lineup,J,keep:[...keep],sum,dd,total,failed,notes,code:'10'+hT+'C',aimed:LEVELS[level].code,jit:JIT.vy};
+  r.flop=failed||hip>1.6||S>1.25;entry.flop=r.flop;entry.kind=hip>1.6?'tuck':'flat';
+  result=r;sndSplash(S);if(r.flop)sndFlop();
+}
+
+/* ---------- splash (deterministic in time since entry, so replays match) ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function drawSplash(g,E,tau){
+  if(!E||tau<0)return;const r=mulberry(E.seed),S=E.S,x0=E.x;
+  // crown / sheet
+  const Tc=0.35+0.55*S,hc=(0.12+1.5*S*S)*Math.sin(Math.PI*clamp(tau/Tc,0,1));
+  if(tau<Tc){
+    const w=0.12+0.35*S+0.5*tau,gr=g.createLinearGradient(0,SY(0),0,SY(hc));gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,.15)');
+    g.fillStyle=gr;g.beginPath();g.moveTo(SX(x0-w-0.12),SY(0));
+    g.quadraticCurveTo(SX(x0-w*0.8),SY(hc*0.6),SX(x0-w*0.35),SY(hc));g.quadraticCurveTo(SX(x0),SY(hc*0.55),SX(x0+w*0.35),SY(hc*0.95));
+    g.quadraticCurveTo(SX(x0+w*0.8),SY(hc*0.55),SX(x0+w+0.12),SY(0));g.closePath();g.fill();
+  }
+  // droplets: ballistic, so position is analytic in time
+  const N=Math.round(25+260*S);g.fillStyle='rgba(235,248,255,.9)';
+  for(let i=0;i<N;i++){
+    const a=r(),b=r(),c=r(),d=r(),t0=d*0.12*(0.5+S);
+    const vx=(a-0.5)*(0.8+3.2*S),vy=(0.8+b*(2+6*S))*(0.6+0.4*Math.min(1,S*2)),rad=0.006+c*0.02*(0.6+S);
+    const tt=tau-t0;if(tt<0)continue;
+    const y=vy*tt-0.5*G*tt*tt;if(y<0&&tt>0.05)continue;
+    const x=x0+(a-0.5)*0.25*(0.5+S)+vx*tt;g.beginPath();g.arc(SX(x),SY(Math.max(0,y)),Math.max(1,rad*VIEW.s),0,7);g.fill();
+  }
+  // rip: a thin column of spray, then a foam boil
+  if(S<0.35&&tau<0.6){g.fillStyle=`rgba(255,255,255,${0.6*(1-tau/0.6)})`;g.beginPath();g.ellipse(SX(x0),SY(0.05+0.25*Math.sin(Math.PI*clamp(tau/0.5,0,1))),VIEW.s*0.05,VIEW.s*(0.05+0.3*Math.sin(Math.PI*clamp(tau/0.5,0,1))),0,0,7);g.fill()}
+  const fo=clamp(1-(tau-0.3)/2.6,0,1);
+  if(tau>0.15&&fo>0){
+    const w=(0.25+0.6*S)+0.35*Math.sqrt(tau);g.fillStyle=`rgba(255,255,255,${0.55*fo})`;
+    for(let i=0;i<9;i++){const rr=mulberry(E.seed+i)(),xx=x0+(rr-0.5)*w*1.6;g.beginPath();g.ellipse(SX(xx),SY(0.01),VIEW.s*w*(0.25+0.3*rr),VIEW.s*(0.025+0.02*S),0,0,7);g.fill()}
+  }
+  // ripples
+  for(let k=0;k<3;k++){const tk=tau-k*0.35;if(tk<0)continue;const R=0.3+1.6*tk,al=clamp(0.45-tk*0.18,0,0.45);
+    g.strokeStyle=`rgba(255,255,255,${al})`;g.lineWidth=1.5;g.beginPath();g.ellipse(SX(x0),SY(0),R*VIEW.s,R*VIEW.s*0.08,0,0,7);g.stroke()}
+}
+function drawBubbles(g,E,tau,f){
+  if(!E||tau<0)return;const r=mulberry(E.seed^0x5bd1e995),N=Math.round(40+120*E.S);
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;
+  for(let i=0;i<N;i++){const a=r(),b=r(),c=r(),t0=a*0.9;const tt=tau-t0;if(tt<0||tt>2.2)continue;
+    const depth=Math.min(2.2,(t0*3.2))*b,y=-depth+tt*(0.25+c*0.5),x=E.x+(c-0.5)*0.5+Math.sin(tt*6+i)*0.03;if(y>-0.02)continue;
+    g.beginPath();g.arc(SX(x),SY(y),Math.max(1,(0.006+c*0.014)*VIEW.s),0,7);g.stroke()}
+}
+
+/* ---------- scene ---------- */
+let ZOOM=0,AUTO=null,NOJIT=false; // debug close-up (set from the console)
+function setView(comX,comY){
+  // the camera follows the diver vertically (keeping the water in view near the end) and leads him horizontally
+  const port=W<H*0.9,close=port||H<520,vh=close?5.8:7.8,s=H/vh*DPR;VIEW.s=s;
+  const cy=Math.max(vh/2-0.9,comY+(close?1.45:1.75)-vh/2);VIEW.oy=(cy+vh/2)*s;
+  const ax=port?0.40:0.42;VIEW.ox=W*DPR*ax-comX*s;
+  if(ZOOM){VIEW.s=s*ZOOM;VIEW.ox=W*DPR*0.5-comX*VIEW.s;VIEW.oy=H*DPR*0.5+comY*VIEW.s}
+}
+let BG=null;
+function drawScene(g,d,tSec){
+  const w=cv.width,h=cv.height,s=VIEW.s;
+  // hall: ceiling, wall, windows, stands (parallax)
+  const HT=Math.max(3,Y0)+5.9,gr=g.createLinearGradient(0,SY(HT),0,SY(0));gr.addColorStop(0,'#1c2b3f');gr.addColorStop(0.35,'#2f4a66');gr.addColorStop(1,'#6f8ea8');
+  g.fillStyle='#1c2b3f';g.fillRect(0,0,w,h);g.fillStyle=gr;g.fillRect(0,Math.max(0,SY(HT)),w,SY(0)+2-Math.max(0,SY(HT)));
+  const px=(x,f)=>VIEW.ox*f+x*s; // parallax screen x
+  // roof trusses
+  g.strokeStyle='rgba(120,140,165,.35)';g.lineWidth=Math.max(1,s*0.03);for(let i=-30;i<30;i++){const x=px(i*2.4,0.3);if(x<-50||x>w+50)continue;g.beginPath();g.moveTo(x,SY(HT+0.4));g.lineTo(x+s*1.2,SY(HT-0.25));g.lineTo(x+s*2.4,SY(HT+0.4));g.stroke()}
+  // ceiling lights
+  g.fillStyle='rgba(255,250,230,.85)';
+  for(let i=-30;i<30;i++){const x=px(i*3.2,0.3);if(x<-50||x>w+50)continue;g.beginPath();g.ellipse(x,SY(HT-0.3),s*0.45,s*0.06,0,0,7);g.fill()}
+  // big windows band
+  for(let band=HT-1.3;band>5;band-=4.2)for(let i=-20;i<20;i++){const x=px(i*4.5,0.4);if(x<-s*5||x>w+s*5)continue;
+    const wg=g.createLinearGradient(0,SY(band),0,SY(band-3));wg.addColorStop(0,'rgba(170,205,235,.55)');wg.addColorStop(1,'rgba(120,160,195,.25)');g.fillStyle=wg;g.fillRect(x,SY(band),s*3.9,s*3.0);
+    g.fillStyle='rgba(40,60,85,.5)';g.fillRect(x+s*1.92,SY(band),s*0.06,s*3.0)}
+  // stands with a distant, softly lit crowd
+  for(let row=0;row<7;row++){const yy=1.2+row*0.42,f=0.45;g.fillStyle=row%2?'#344a61':'#3a516a';g.fillRect(0,SY(yy+0.42),w,s*0.42);
+    const r=mulberry(row*977+3);for(let i=-70;i<70;i++){const x=px(i*0.46+r()*0.2,f);const c=r(),k=r(),e=r();if(x<-10||x>w+10||e<0.12)continue;
+      g.fillStyle=['#7a5a5e','#7d7560','#566c86','#8a9099','#5d7566','#6b5f7d','#80684e','#3c434c'][Math.floor(c*8)];
+      g.beginPath();g.ellipse(x,SY(yy+0.15),s*0.085,s*0.12,0,0,7);g.fill();g.fillStyle=k<0.5?'#9c8476':'#6e5546';g.beginPath();g.ellipse(x,SY(yy+0.33),s*0.05,s*0.06,0,0,7);g.fill()}}
+  g.fillStyle='rgba(20,35,55,.28)';g.fillRect(0,SY(4.3),w,SY(0.9)-SY(4.3));
+  // back pool wall/deck far side
+  g.fillStyle='#d9e2e8';g.fillRect(0,SY(0.9),w,SY(0)-SY(0.9));
+  g.fillStyle='#b9c8d3';for(let i=-80;i<80;i++){const x=px(i*0.25,0.6);if(x<-5||x>w+5)continue;g.fillRect(x,SY(0.9),1,SY(0)-SY(0.9))}
+  g.fillStyle='#9fb3c2';g.fillRect(0,SY(0.35),w,2);
+  // diving tower (5, 7.5, 10 m) in the background
+  const tx=f=>px(-8.6,0.7);
+  if(CFG.spring){g.fillStyle='#c7cfd6';g.fillRect(px(-9.6,0.7),SY(10.4),s*1.4,SY(0.9)-SY(10.4));
+  for(const [hh,len] of [[5,1.6],[7.5,1.9],[10,2.2]]){g.fillStyle='#b7c1ca';g.fillRect(px(-9.6,0.7),SY(hh),s*(1.4+len),s*0.18);g.fillStyle='#2f7fb8';g.fillRect(px(-9.6,0.7)+s*(1.4+len)-s*0.6,SY(hh)-s*0.02,s*0.6,s*0.04)}}
+  if(CFG.spring){drawStand(g,d);drawBoard(g,d)}else drawPlatform(g);
+}
+function drawPlatform(g){
+  const s=VIEW.s;
+  // concrete tower: column at the back, cantilevered slab to the edge, non-slip top, blue edge stripe, rails
+  const col=g.createLinearGradient(SX(-7.2),0,SX(-5.2),0);col.addColorStop(0,'#b9c3cb');col.addColorStop(1,'#d9e0e5');
+  g.fillStyle=col;g.fillRect(SX(-7.2),SY(Y0-0.05),SX(-5.2)-SX(-7.2),SY(0.25)-SY(Y0-0.05));
+  for(const hh of [5,7.5,10])if(hh<Y0-0.1){g.fillStyle='#c9d2d9';g.fillRect(SX(-7.2),SY(hh),SX(-3.0)-SX(-7.2),s*0.25);g.fillStyle='#2f7fb8';g.fillRect(SX(-3.3),SY(hh)-1,s*0.3,s*0.05)}
+  const sl=g.createLinearGradient(0,SY(Y0),0,SY(Y0-0.32));sl.addColorStop(0,'#eef2f4');sl.addColorStop(1,'#9fadb8');
+  g.fillStyle=sl;g.beginPath();g.moveTo(SX(-7.2),SY(Y0));g.lineTo(SX(0),SY(Y0));g.lineTo(SX(0),SY(Y0-0.3));g.lineTo(SX(-4.8),SY(Y0-0.42));g.lineTo(SX(-7.2),SY(Y0-0.42));g.closePath();g.fill();
+  g.fillStyle='#d8c9a2';g.fillRect(SX(-7.2),SY(Y0)-Math.max(2,s*0.02),SX(0)-SX(-7.2),Math.max(2,s*0.02));
+  g.fillStyle='#2c6fa8';g.fillRect(SX(-0.06),SY(Y0),s*0.06,s*0.3);
+  g.strokeStyle='#c5ced5';g.lineWidth=Math.max(2,s*0.04);g.beginPath();g.moveTo(SX(-7.2),SY(Y0+1.0));g.lineTo(SX(-3.8),SY(Y0+1.0));g.quadraticCurveTo(SX(-3.5),SY(Y0+1.0),SX(-3.5),SY(Y0+0.6));g.lineTo(SX(-3.5),SY(Y0));
+  g.moveTo(SX(-5.5),SY(Y0+1.0));g.lineTo(SX(-5.5),SY(Y0));g.stroke();
+  g.fillStyle='rgba(255,255,255,.9)';g.font=`700 ${Math.max(10,s*0.16)}px system-ui,sans-serif`;g.fillText((Y0===7.5?'7.5':Y0)+' m',SX(-2.2),SY(Y0-0.22));
+}
+function drawStand(g,d){
+  const s=VIEW.s;
+  // near deck and pool edge (deck at +0.25 m, edge at x=-1.5)
+  g.fillStyle='#e4e9ec';g.fillRect(SX(-30),SY(0.25),SX(-1.5)-SX(-30),s*3);
+  g.fillStyle='#cfd8de';g.fillRect(SX(-30),SY(0.25),SX(-1.5)-SX(-30),s*0.06);
+  // stand: concrete base, steel columns under the board, fulcrum, ladder and rails
+  g.fillStyle='#9aa7b1';g.fillRect(SX(-5.25),SY(0.55),SX(-2.65)-SX(-5.25),SY(0.25)-SY(0.55));
+  g.strokeStyle='#5c6b77';g.lineWidth=Math.max(2,s*0.07);g.lineCap='round';
+  const col=(x,y0,y1)=>{g.beginPath();g.moveTo(SX(x),SY(y0));g.lineTo(SX(x),SY(y1));g.stroke()};
+  col(-4.75,0.55,2.92);col(-3.25,0.55,2.75);col(-4.1,0.55,2.85);
+  g.lineWidth=Math.max(1.5,s*0.04);g.beginPath();g.moveTo(SX(-4.75),SY(1.6));g.lineTo(SX(-3.25),SY(2.4));g.moveTo(SX(-4.75),SY(2.4));g.lineTo(SX(-3.25),SY(1.6));g.stroke();
+  // fulcrum roller + handwheel
+  g.fillStyle='#444c52';g.beginPath();g.arc(SX(-3.25),SY(2.89),s*0.07,0,7);g.fill();
+  g.strokeStyle='#e3b21b';g.lineWidth=Math.max(2,s*0.035);g.beginPath();g.arc(SX(-3.25),SY(2.72),s*0.13,0,7);g.stroke();
+  // ladder at the back
+  g.strokeStyle='#aeb9c2';g.lineWidth=Math.max(2,s*0.035);
+  g.beginPath();g.moveTo(SX(-5.6),SY(0.25));g.lineTo(SX(-4.95),SY(3.05));g.moveTo(SX(-5.35),SY(0.25));g.lineTo(SX(-4.75),SY(3.0));g.stroke();
+  for(let k=1;k<11;k++){const y=k*0.27+0.25;g.beginPath();g.moveTo(SX(-5.6+(y-0.25)*0.232),SY(y));g.lineTo(SX(-5.35+(y-0.25)*0.214),SY(y));g.stroke()}
+  // hand rails alongside the back half of the board
+  g.strokeStyle='#c5ced5';g.lineWidth=Math.max(2,s*0.04);g.beginPath();g.moveTo(SX(-5.1),SY(3.95));g.lineTo(SX(-3.75),SY(3.95));g.quadraticCurveTo(SX(-3.45),SY(3.95),SX(-3.45),SY(3.6));g.lineTo(SX(-3.45),SY(3.02));g.stroke();
+  g.beginPath();g.moveTo(SX(-4.75),SY(3.95));g.lineTo(SX(-4.75),SY(3.02));g.moveTo(SX(-4.1),SY(3.95));g.lineTo(SX(-4.1),SY(3.02));g.stroke();
+}
+function drawBoard(g,d){
+  const s=VIEW.s,th=0.07,top=[],bot=[];
+  for(let x=XB;x<=0.0001;x+=0.08){const xx=Math.min(0,x),y=boardY(xx,d),sl=xx>=XF?Math.atan(d*(6*((xx-XF)/-XF)-3*Math.pow((xx-XF)/-XF,2))/2/-XF):0;
+    top.push([SX(xx),SY(y)]);bot.push([SX(xx+Math.sin(sl)*th),SY(y-Math.cos(sl)*th)])}
+  // side face
+  g.beginPath();g.moveTo(top[0][0],top[0][1]);for(const p of top)g.lineTo(p[0],p[1]);for(let i=bot.length-1;i>=0;i--)g.lineTo(bot[i][0],bot[i][1]);g.closePath();
+  const gr=g.createLinearGradient(0,SY(3.0),0,SY(3.0-th));gr.addColorStop(0,'#f4f7f9');gr.addColorStop(0.5,'#c9d3da');gr.addColorStop(1,'#8796a2');g.fillStyle=gr;g.fill();
+  // non-slip top
+  g.strokeStyle='#d8c9a2';g.lineWidth=Math.max(2,s*0.022);g.beginPath();g.moveTo(top[0][0],top[0][1]);for(const p of top)g.lineTo(p[0],p[1]);g.stroke();
+  // blue band on the side and the tip cap
+  g.strokeStyle='#2c6fa8';g.lineWidth=Math.max(1.5,s*0.014);g.beginPath();for(let i=0;i<top.length;i++){const p=top[i],q=bot[i],x=(p[0]+q[0])/2,y=(p[1]+q[1])/2;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  const e=top[top.length-1],b=bot[bot.length-1];g.strokeStyle='#5a6874';g.lineWidth=Math.max(2,s*0.03);g.beginPath();g.moveTo(e[0],e[1]);g.lineTo(b[0],b[1]);g.stroke();
+}
+function drawWater(g,tSec,E,tau){
+  const w=cv.width,h=cv.height,s=VIEW.s,y0=SY(0);
+  // pool wall under the deck edge
+  g.fillStyle='#cfdbe2';g.fillRect(SX(-30),y0,SX(-1.5)-SX(-30),h-y0);
+  const gr=g.createLinearGradient(0,y0,0,h);gr.addColorStop(0,'rgba(60,175,205,.45)');gr.addColorStop(0.25,'rgba(30,125,175,.62)');gr.addColorStop(1,'rgba(10,55,105,.9)');
+  g.fillStyle=gr;g.fillRect(Math.max(0,SX(-1.5)),y0,w,h-y0);
+  // caustics
+  g.strokeStyle='rgba(190,240,255,.12)';g.lineWidth=Math.max(1,s*0.02);
+  for(let i=0;i<14;i++){const yy=-0.25-i*0.18;g.beginPath();for(let x=-1.5;x<30;x+=0.25){const X=SX(x),Y=SY(yy+0.05*Math.sin(x*3.1+tSec*1.7+i)+0.04*Math.sin(x*1.3-tSec*1.1+i*2));x>-1.49?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}
+  // surface line and sprinkler sparkle (pools agitate the surface so divers can see it)
+  g.fillStyle='rgba(230,250,255,.85)';g.fillRect(Math.max(0,SX(-1.5)),y0-1,w,2);
+  const r=mulberry(7);for(let i=0;i<160;i++){const bx=-1.5+r()*30,ph=r()*6.28,sp=0.5+r();const a=0.5+0.5*Math.sin(tSec*sp*4+ph);
+    g.fillStyle=`rgba(255,255,255,${0.15+0.5*a})`;g.fillRect(SX(bx+0.05*Math.sin(tSec*sp+ph)),y0-2-a*2,Math.max(2,s*0.05),1.5)}
+  g.fillStyle='#e6edf1';g.fillRect(SX(-1.62),y0-s*0.02,s*0.12,s*0.27);
+}
+/* ---------- frame ---------- */
+let prevT=performance.now(),slowAcc=0;
+function loop(now){
+  const dtR=Math.min(0.05,(now-prevT)/1000);prevT=now;
+  if(!LOWQ){slowAcc=dtR>0.03?slowAcc+dtR:Math.max(0,slowAcc-dtR*0.5);if(slowAcc>2){LOWQ=true;LITE=true;resize()}} // drop the soft shadows on slow devices
+  const g=ctx;let st,tSec=now/1000,E=null,tau=-1,ghost=false;
+  if(mode==='run'){
+    stepSim(dtR*SPEEDS[speedIx]);st=curState();E=entry;tau=entry?simT-entry.t:-1;
+    if(entry&&water>(entry.flop?2.2:1.7)){mode='result';showResult()}
+  }else if(mode==='result'){
+    stepSim(dtR*SPEEDS[speedIx]*0.5);st=curState();E=entry;tau=entry?simT-entry.t:-1;
+  }else if(mode==='replay'){
+    replayT+=dtR*0.25;const r=sampleRec(replayT);
+    if(!r||replayT>REC[REC.length-1].t){mode='result';$('res').hidden=false;$('rp').hidden=true;st=curState()}else{st=r;E=entry;tau=entry?replayT-entry.t:-1;tSec=replayT}
+  }else{const a=approach(0.3);st={H:a.H,bt:a.bt,pose:a.pose,d:a.d,grip:0}}
+  const f=FK(st.pose,st.H,st.bt);f.grip=st.grip||0;lastDraw={f,st};
+  OUCH=E&&E.flop&&tau>0?clamp(tau/0.2,0,1)*clamp(1-(tau-0.6)/1.5,0,1):0;f.ouch=OUCH;
+  setView(f.com[0],f.com[1]);
+  drawScene(g,st.d,tSec);drawWaterBack(g,tSec);
+  // diver; parts below the surface are tinted by drawing the water over them translucently
+  drawDiver(g,f);
+  drawWater(g,tSec,E,tau);if(E)drawBubbles(g,E,tau);
+  if(E)drawSplash(g,E,tau);
+  drawComic(g,E,tau,f);
+  hud();
+  requestAnimationFrame(loop);
+}
+function drawWaterBack(g,tSec){
+  const w=cv.width,h=cv.height,s=VIEW.s,y0=SY(0);
+  const gr=g.createLinearGradient(0,y0,0,h);gr.addColorStop(0,'#3aa7c4');gr.addColorStop(1,'#0d4d86');g.fillStyle=gr;g.fillRect(0,y0,w,h-y0);
+  // tiled back wall of the diving well
+  g.strokeStyle='rgba(255,255,255,.10)';g.lineWidth=1;
+  for(let y=-0.25;y>-6;y-=0.25){g.beginPath();g.moveTo(0,SY(y));g.lineTo(w,SY(y));g.stroke()}
+  for(let i=-80;i<120;i++){const x=VIEW.ox*0.85+i*0.25*s;if(x<-2||x>w+2)continue;g.beginPath();g.moveTo(x,y0);g.lineTo(x,h);g.stroke()}
+}
+function sampleRec(t){
+  if(!REC.length)return null;let lo=0,hi=REC.length-1;if(t<=REC[0].t)return REC[0];if(t>=REC[hi].t)return REC[hi];
+  while(hi-lo>1){const m=(lo+hi)>>1;REC[m].t<=t?lo=m:hi=m}
+  const a=REC[lo],b=REC[hi],u=(t-a.t)/(b.t-a.t),p=clonePose(a.pose);
+  p.neck=lerp(a.pose.neck,b.pose.neck,u);for(const s of SIDES)for(const j of JN)p[s][j]=lerp(a.pose[s][j],b.pose[s][j],u);
+  return{H:[lerp(a.H[0],b.H[0],u),lerp(a.H[1],b.H[1],u)],bt:lerp(a.bt,b.bt,u),pose:p,d:lerp(a.d,b.d,u),grip:lerp(a.grip,b.grip,u)};
+}
+/* ---------- HUD ---------- */
+let showPhys=true;try{showPhys=localStorage.getItem('diverPhys')!=='0'}catch(e){}
+function hud(){
+  const hd=$('hud');
+  if(mode==='menu'){hd.hidden=true;return}
+  hd.hidden=false;
+  let turns=0,Lv=0,Iv=0,wv=0;
+  if(mode==='replay'){const r=sampleRec(replayT);turns=Math.max(0,(Math.PI/2-r.bt)/(2*Math.PI));Iv=inertia(r.pose);Lv=FL?Math.abs(FL.L0):0;wv=Lv/Iv}
+  else{const bt=FL?FL.bt:lastDraw.st.bt;turns=Math.max(0,(Math.PI/2-bt)/(2*Math.PI));
+    if(FL){Lv=Math.abs(entry?FL.L0:FL.L);Iv=FL.I;wv=Math.abs(FL.w)}}
+  $('tbox').style.visibility=FL||mode==='replay'?'visible':'hidden';
+  $('turns').textContent=turns.toFixed(2);
+  $('turnsL').textContent=t('turns');
+  const ph=$('phys');ph.hidden=!showPhys||!FL;
+  if(FL&&showPhys){
+    $('pL').textContent=Lv.toFixed(1);$('pI').textContent=Iv.toFixed(2);$('pW').textContent=wv.toFixed(1);$('pR').textContent=(wv/(2*Math.PI)).toFixed(2);
+    $('pIbar').style.width=clamp(Iv/14,0,1)*100+'%';$('pWbar').style.width=clamp(wv/20,0,1)*100+'%';
+  }
+  $('rp').hidden=mode!=='replay';
+  $('holdbtn').hidden=!(mode==='run'&&!entry);
+}
+/* ---------- results ---------- */
+function showResult(){
+  const r=result;if(!r)return;$('hud').hidden=false;$('holdbtn').hidden=true;
+  const L=T[lang],dname=`${r.code} \u00b7 ${L.name(r.hT)} ${L.pos}`;
+  const ad=Math.round(Math.abs(r.dev));
+  const ang=ad<=1?L.vertical:(r.dev<0?L.short(ad):L.over(ad));
+  let spl=r.S<0.22?L.rip:r.S<0.45?L.small:r.S<0.8?L.med:r.S<1.2?L.big:L.huge;
+  const notes=[];if(r.failed)notes.push(L.flat);for(const n of r.notes)notes.push(L[n]);
+  const key=bestKey(),prev=best[key]||0,nb=r.total>prev;if(nb){best[key]=r.total;try{localStorage.setItem('diverBest',JSON.stringify(best))}catch(e){}}
+  RUN={total:r.total,code:r.code,name:dname};
+  $('rName').textContent=dname;
+  $('rEntry').textContent=`${r.headFirst?L.headFirst:L.feetFirst} \u00b7 ${ang} \u00b7 ${spl}`;
+  const jp=Math.round((r.jit*r.jit-1)*100);if(Math.abs(jp)>=2)notes.push(L.jit(jp));
+  $('rNotes').textContent=(r.code!==r.aimed?[L.aimed(r.aimed)]:[]).concat(notes).join(' \u00b7 ');
+  $('rJl').textContent=L.judges;
+  $('rJ').innerHTML=r.J.map((v,i)=>`<span class="${r.keep.includes(i)?'k':'x'}">${v.toFixed(1)}</span>`).join('');
+  $('rCalc').innerHTML=`${L.dd} ${r.dd.toFixed(1)} \u00d7 ${r.sum.toFixed(1)} = `;
+  $('rTot').textContent=r.total.toFixed(2);
+  $('rBest').textContent=nb&&prev>0?L.newBest:`${L.best} (${key}): ${(best[key]||0).toFixed(2)}`;
+  if(CHAL)$('rBest').textContent+=' \u00b7 '+(r.total>CHAL?L.chalWin(CHAL):L.chal(CHAL));
+  $('res').hidden=false;sndApplause(r.total/(r.dd*30));
+}
+/* ---------- input ---------- */
+function isUI(e){return e.target.closest&&e.target.closest('button,a,#menu,#res,.top,#shr')}
+addEventListener('pointerdown',e=>{if(isUI(e)&&e.target.id!=='holdbtn'&&!e.target.closest('#holdbtn'))return;
+  if(mode==='replay'){replayT=1e9;return}
+  if(mode==='run'){e.preventDefault();setHold(true)}},{passive:false});
+addEventListener('pointerup',()=>setHold(false));addEventListener('pointercancel',()=>setHold(false));
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Space'||e.code==='Enter'||e.code==='ArrowDown'){
+  if(mode==='run'){e.preventDefault();setHold(true)}else if((mode==='menu'||mode==='result')&&e.code!=='ArrowDown'&&!e.target.closest('button')){e.preventDefault();startDive()}else if(mode==='replay'){replayT=1e9}}});
+addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter'||e.code==='ArrowDown')setHold(false)});
+addEventListener('blur',()=>setHold(false));
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ===== sound (Web Audio, all synthesized) ===== */
+let ac=null,soundOn=true;try{soundOn=localStorage.getItem('diverSound')!=='0'}catch(e){}
+function A(){if(!soundOn)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function noise(dur,f,vol,type='lowpass',t0=0,q=0.7,f1){const a=A();if(!a)return;try{const n=a.createBufferSource(),b=a.createBuffer(1,Math.max(1,a.sampleRate*dur|0),a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.6);n.buffer=b;const fl=a.createBiquadFilter(),g=a.createGain(),st=a.currentTime+t0;fl.type=type;fl.frequency.setValueAtTime(f,st);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,st+dur);fl.Q.value=q;g.gain.value=vol;n.connect(fl).connect(g).connect(a.destination);n.start(st)}catch(e){}}
+function tone(f,t0,dur,vol,type='sine',f1){const a=A();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),st=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,st);if(f1)o.frequency.exponentialRampToValueAtTime(f1,st+dur);
+  g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(vol,st+0.008);g.gain.exponentialRampToValueAtTime(0.0001,st+dur);o.connect(g).connect(a.destination);o.start(st);o.stop(st+dur+0.03)}catch(e){}}
+function sndBoard(k){tone(95,0,0.35,0.35*k,'sine',55);noise(0.12,900,0.25*k,'bandpass',0,2);tone(210,0.01,0.25,0.06*k,'triangle',160)}
+function sndSplash(S){
+  if(S<0.25){noise(0.18,3500,0.22,'highpass',0,0.7);noise(0.35,600,0.18,'lowpass',0.05)} // the "rip": short tearing hiss
+  else{noise(0.5+S*0.5,1200,0.25+0.3*Math.min(1,S),'lowpass',0,0.7,300);noise(0.25,180,0.4*Math.min(1,S),'lowpass')}
+  noise(1.6,500,0.06,'lowpass',0.4); // settling water
+}
+function sndFlop(){ // slap, then a sad trombone
+  noise(0.12,2500,0.6,'highpass',0,0.5);tone(70,0,0.3,0.5,'sine',40);
+  [[311,0.9],[294,1.3],[277,1.7],[262,2.1]].forEach(([f,t0],i)=>{const a=A();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),v=a.createOscillator(),vg=a.createGain(),st=a.currentTime+t0,d=i===3?0.9:0.38;
+    o.type='sawtooth';o.frequency.setValueAtTime(f*0.75,st);v.frequency.value=i===3?6:0;vg.gain.value=i===3?6:0;v.connect(vg).connect(o.frequency);
+    const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1200;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.12,st+0.04);g.gain.exponentialRampToValueAtTime(0.0001,st+d);
+    o.connect(lp).connect(g).connect(a.destination);o.start(st);o.stop(st+d+0.05);v.start(st);v.stop(st+d+0.05)}catch(e){}});
+}
+function sndApplause(q){q=clamp(q,0,1);if(q<0.25)return;const a=A();if(!a)return;
+  for(let i=0;i<40*q;i++)noise(0.04,1800+Math.random()*1800,0.05*q,'bandpass',0.25+Math.random()*1.6*q,1.2)}
+/* ===== play statistics (GoatCounter, no cookies, no personal data); skipped for automated browsers ===== */
+function gc(p,ev){try{if(navigator.webdriver)return;const src=location.protocol==='file:'?'offline':/github\.io$/.test(location.hostname)?'':location.hostname.split('.').slice(-2).join('.');
+  const q=new URLSearchParams({p:(src?'['+src+'] ':'')+p,t:document.title,r:ev?'':document.referrer,s:[screen.width,screen.height,devicePixelRatio||1].join(','),rnd:Math.random().toString(36).slice(2)});if(ev)q.set('e','true');
+  const i=new Image();i.src='https://icefox1983.goatcounter.com/count?'+q.toString()}catch(e){}}
+/* ===== sharing: score picture with QR code, and challenge links (?s=score) ===== */
+const CANON='https://icefox1983.github.io/Splashy/';let RUN=null;
+const CHAL=(()=>{try{const v=+new URLSearchParams(location.search).get('s');if(v>0&&v<200)return Math.round(v*100)/100}catch(e){}return null})();
+function sharePic(){
+  if(!RUN||!REC.length)return;gc('diver-share',1);
+  const zh=lang==='zh',PW=1080,PH=1500,c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');
+  const FF=zh?'"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif':'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  // background: the hall and the pool
+  const bg=g.createLinearGradient(0,0,0,PH);bg.addColorStop(0,'#1c2b3f');bg.addColorStop(0.62,'#4f7392');bg.addColorStop(0.62,'#3aa7c4');bg.addColorStop(1,'#0d4d86');g.fillStyle=bg;g.fillRect(0,0,PW,PH);
+  // chronophotograph of the dive: the diver drawn every ~0.12 s from takeoff to entry
+  const save={...VIEW},sc=128,y0w=PH*0.62;VIEW.s=sc;VIEW.oy=y0w;
+  const t0=TTO-0.05,t1=entry?entry.t+0.08:REC[REC.length-1].t,xs=sampleRec(t0).H[0],xe=sampleRec(t1).H[0];
+  VIEW.ox=PW*0.70-((xs+xe)/2)*sc;
+  if(CFG.spring)drawBoard(g,0);else drawPlatform(g);
+  const n=Math.max(6,Math.round((t1-t0)/0.15));
+  for(let i=0;i<=n;i++){const r=sampleRec(t0+(t1-t0)*i/n),f=FK(r.pose,r.H,r.bt);f.grip=r.grip;g.globalAlpha=i===n?1:0.35+0.5*i/n;drawDiver(g,f)}
+  g.globalAlpha=1;g.fillStyle='rgba(230,250,255,.9)';g.fillRect(0,y0w-2,PW,4);
+  Object.assign(VIEW,save);
+  // text
+  g.fillStyle='#fff';g.textBaseline='alphabetic';g.font=`800 64px ${FF}`;g.fillText(t('title'),60,110);
+  g.font=`500 34px ${FF}`;g.fillStyle='#cfe3f2';g.fillText(RUN.name,60,165);
+  g.font=`900 150px ${FF}`;g.fillStyle='#ffd84d';g.fillText(RUN.total.toFixed(2),60,320);
+  g.font=`600 40px ${FF}`;g.fillStyle='#fff';g.fillText(t('pScore')+' \u00b7 '+RUN.code,64,372);
+  const url=SHARE.link(CANON,{s:RUN.total.toFixed(2)});
+  const py=PH-370;g.fillStyle='#ffd84d';SHARE.rr(g,50,py,PW-100,320,26);g.fill();
+  g.drawImage(SHARE.qr(url,260,'#0d2a4a','#fff'),PW-50-30-260,py+30,260,260);
+  g.fillStyle='#0d2a4a';g.font=`800 66px ${FF}`;const y1=SHARE.wrap(g,t('pCan'),90,py+110,PW-100-330-60,74);
+  g.fillStyle='#24486e';g.font=`500 38px ${FF}`;SHARE.wrap(g,t('pScan'),90,Math.max(py+230,y1+64),PW-100-330-60,46);
+  SHARE.show(c,url,t('sh'),zh?'\u6c34\u82b1\u6210\u7ee9.jpg':'splashy-score.jpg');
+}
+/* ===== menu / buttons ===== */
+function buildUI(){
+  const L=T[lang];document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=L.title;
+  $('mTitle').textContent=L.title;$('mSub').textContent=L.sub;$('mHow').innerHTML=L.how;$('mHowS').textContent=L.howS;$('mPick').textContent=L.pick;$('mSpeed').textContent=L.speed;
+  $('go').textContent=L.go;$('lg').textContent=L.lang;$('hbT').textContent=L.hold;$('hbS').textContent=L.holdHint;
+  $('again').textContent=L.again;$('replay').textContent=L.replay;$('tomenu').textContent=L.menu;$('share').textContent=L.share;
+  $('rp').textContent=L.replaying+' \u00b7 '+L.tap;$('snd').textContent=soundOn?'\ud83d\udd0a':'\ud83d\udd07';$('snd').title=L.sound;$('ph').textContent='L \u00b7 I \u00b7 \u03c9';$('ph').title=L.phys;$('ph').classList.toggle('off',!showPhys);
+  $('hts').innerHTML=HLIST.map(h=>`<button type="button" class="chip sm${h===height?' sel':''}" data-h="${h}">${L.ht(h)}</button>`).join('');$('mHt').textContent=L.height;
+  $('lvls').innerHTML=LEVELS.map((v,i)=>`<button type="button" class="chip${i===level?' sel':''}" data-l="${i}"><b>${v.code}</b><span>${L.nm(v.n)}</span><i>${L.dd} ${ddOf(height,v.n).toFixed(1)}${best[height+'m '+v.code]?' \u00b7 '+L.best+' '+best[height+'m '+v.code].toFixed(1):''}</i></button>`).join('');
+  $('spds').innerHTML=SPEEDS.map((v,i)=>`<button type="button" class="chip sm${i===speedIx?' sel':''}" data-s="${i}">${L.sp[i]}</button>`).join('');
+  $('mChal').textContent=CHAL?L.chal(CHAL.toFixed(2)):'';
+  $('lblL').textContent='L';$('lblI').textContent='I';$('lblW').textContent='\u03c9';
+}
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;level=+b.dataset.l;saveSet();buildUI()});
+$('hts').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;height=+b.dataset.h;saveSet();setHeight(height);TRACK=null;buildUI();warm()});
+$('spds').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;speedIx=+b.dataset.s;saveSet();buildUI()});
+$('go').addEventListener('click',()=>startDive());
+$('again').addEventListener('click',()=>startDive());
+$('tomenu').addEventListener('click',()=>{mode='menu';FL=null;entry=null;$('res').hidden=true;$('hud').hidden=true;$('menu').hidden=false;buildUI()});
+$('replay').addEventListener('click',()=>{if(!REC.length)return;mode='replay';replayT=Math.max(0,TH0-0.35);$('res').hidden=true;$('rp').hidden=false});
+$('share').addEventListener('click',()=>sharePic());
+$('lg').addEventListener('click',()=>{lang=lang==='zh'?'en':'zh';try{localStorage.setItem('diverLang',lang)}catch(e){}buildUI();if(mode==='result')showResult()});
+$('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('diverSound',soundOn?'1':'0')}catch(e){}buildUI()});
+$('ph').addEventListener('click',()=>{showPhys=!showPhys;try{localStorage.setItem('diverPhys',showPhys?'1':'0')}catch(e){}buildUI()});
+setHeight(height);buildUI();
+function warm(){const h=height;if(LCAL[h]&&LCAL[h].length===3)return;$('go').disabled=true;$('go').textContent=t('prep');setTimeout(()=>{calibrate(h);$('go').disabled=false;buildUI()},60)}
+setTimeout(warm,250);
+gc('/Splashy/');if(CHAL)gc('diver-challenge-open',1);
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
