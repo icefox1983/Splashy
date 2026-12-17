@@ -3600,54 +3600,115 @@ function sndSplash(S){
   else{noise(0.5+S*0.5,1200,0.25+0.3*Math.min(1,S),'lowpass',0,0.7,300);noise(0.25,180,0.4*Math.min(1,S),'lowpass')}
   noise(1.6,500,0.06,'lowpass',0.4); // settling water
 }
+/* ----- crowd: pre-rendered once (OfflineAudioContext) so a full house can be simulated: dozens of
+   individual clappers and voices, each with its own timbre, timing and place in the stands, mixed
+   through the long reverb of an indoor pool hall ----- */
 function sndFlop(){noise(0.12,2500,0.6,'highpass',0,0.5);tone(70,0,0.3,0.5,'sine',40)} // the slap
-/* ----- crowd: synthesized claps, voices (formant-filtered glides), gasps and boos ----- */
-const VOW={oo:[320,800],oh:[480,880],ah:[750,1200],ee:[300,2300]};
-let crowdBus=null;
-function bus(){const a=A();if(!a)return null;if(!crowdBus||crowdBus.context!==a){const c=a.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=4;const g=a.createGain();g.gain.value=0.9;c.connect(g).connect(a.destination);crowdBus=c}return crowdBus}
-function voice(t0,dur,f0,f1,vw,vol,breath){
-  const a=A(),out=bus();if(!a||!out)return;try{
-  const st=a.currentTime+t0,o=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain(),F=VOW[vw];
-  o.type='sawtooth';o.frequency.setValueAtTime(f0,st);o.frequency.exponentialRampToValueAtTime(f1,st+dur*0.85);
-  lfo.frequency.value=4.5+Math.random()*2;lg.gain.value=f0*0.025;lfo.connect(lg).connect(o.frequency);
-  g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(vol,st+Math.min(0.12,dur*0.25));g.gain.setValueAtTime(vol,st+dur*0.6);g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
-  for(const [f,q,k] of [[F[0],7,1],[F[1],9,0.5]]){const bp=a.createBiquadFilter(),bg=a.createGain();bp.type='bandpass';bp.frequency.value=f*(0.95+Math.random()*0.1);bp.Q.value=q;bg.gain.value=k;o.connect(bp).connect(bg).connect(g)}
-  g.connect(out);o.start(st);o.stop(st+dur+0.05);lfo.start(st);lfo.stop(st+dur+0.05);
-  if(breath)crowdNoise(t0,dur,(F[0]+F[1])/2,vol*0.8,2);}catch(e){}
+const CROWD={};let crowdRendering=false;
+const rr=(a,b)=>a+Math.random()*(b-a);
+function hallIR(oc,sec){ // natatorium: hard tiles and water, a long bright tail with early reflections
+  const sr=oc.sampleRate,n=sr*sec|0,b=oc.createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;
+    for(let i=0;i<n;i++){const t=i/sr,dec=Math.exp(-t*6.9/sec);lp=lp*0.55+(Math.random()*2-1)*0.45;d[i]=lp*dec*(t<0.012?t/0.012:1)}
+    for(let k=0;k<14;k++){const i=(rr(0.012,0.09)*sr)|0;d[i]+=rr(-0.6,0.6)}}
+  return b;
 }
-function crowdNoise(t0,dur,f,vol,q,f1){ // murmur / roar / hiss with a smooth swell
-  const a=A(),out=bus();if(!a||!out)return;try{
-  const n=a.createBufferSource(),b=a.createBuffer(1,Math.max(1,a.sampleRate*dur|0),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  const st=a.currentTime+t0,fl=a.createBiquadFilter(),g=a.createGain();n.buffer=b;fl.type='bandpass';fl.frequency.setValueAtTime(f,st);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,st+dur);fl.Q.value=q;
-  g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(vol,st+dur*0.2);g.gain.setValueAtTime(vol,st+dur*0.55);g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
-  n.connect(fl).connect(g).connect(out);n.start(st)}catch(e){}
+const FORM={ee:[300,2250,3000],ih:[400,1900,2550],eh:[550,1770,2490],ah:[750,1250,2600],oh:[500,900,2400],oo:[320,800,2240],uh:[600,1150,2400]};
+function mkMix(oc,wetAmt,sec){
+  const dry=oc.createGain(),rev=oc.createConvolver(),wet=oc.createGain(),comp=oc.createDynamicsCompressor();
+  rev.buffer=hallIR(oc,sec);wet.gain.value=wetAmt;comp.threshold.value=-14;comp.ratio.value=3;
+  dry.connect(comp);dry.connect(rev).connect(wet).connect(comp);comp.connect(oc.destination);return dry;
 }
-function claps(t0,dur,density,vol){ // each clap: a short band-limited burst; many people at slightly different times
-  const a=A(),out=bus();if(!a||!out)return;
-  const N=Math.round(dur*density),len=a.sampleRate*0.02|0,B=[];
-  for(let v=0;v<6;v++){const b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.exp(-k/(len*0.18));B.push(b)}
-  for(let i=0;i<N;i++){const u=Math.random(),t=t0+u*dur,env=Math.pow(Math.sin(Math.PI*Math.pow(u,0.6)),0.8);
-    try{const n=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();n.buffer=B[i%6];fl.type='bandpass';fl.frequency.value=900+Math.random()*1800;fl.Q.value=1.2;
-      g.gain.value=vol*env*(0.4+Math.random()*0.6);n.connect(fl).connect(g).connect(out);n.start(a.currentTime+t)}catch(e){}}
+function pan(oc,out,x){const p=oc.createStereoPanner?oc.createStereoPanner():null;if(!p)return out;p.pan.value=x;p.connect(out);return p}
+function clapper(oc,out,t0,dur,rate,vol,dist){
+  // one person clapping: a train of short bursts with human timing jitter; their hands set the resonance
+  const sr=oc.sampleRate,n=Math.ceil((dur+0.2)*sr),buf=oc.createBuffer(1,n,sr),d=buf.getChannelData(0);
+  const res=rr(900,2400),q=rr(1.2,3.5),cup=rr(0,1);let t=rr(0,0.25),k=0;
+  while(t<dur){const env=Math.min(1,t/0.25)*Math.min(1,(dur-t)/(dur*0.45)),a=vol*env*rr(0.65,1.1),i0=(t*sr)|0,L=(rr(0.012,0.022)*sr)|0;
+    for(let j=0;j<L&&i0+j<n;j++){const e=j<sr*0.0008?j/(sr*0.0008):Math.exp(-(j-sr*0.0008)/(sr*rr(0.0035,0.006)));d[i0+j]+=(Math.random()*2-1)*a*e}
+    t+=1/rate*rr(0.9,1.1);k++;}
+  const s=oc.createBufferSource();s.buffer=buf;
+  const bp=oc.createBiquadFilter();bp.type='bandpass';bp.frequency.value=res;bp.Q.value=q;
+  const lo=oc.createBiquadFilter();lo.type='peaking';lo.frequency.value=rr(350,600);lo.gain.value=cup*9;lo.Q.value=1.5; // cupped hands: a hollow "pock"
+  const air=oc.createBiquadFilter();air.type='lowpass';air.frequency.value=9000-dist*5500; // farther seats sound duller
+  const g=oc.createGain();g.gain.value=1.4*(1-dist*0.55);
+  s.connect(lo).connect(bp).connect(air).connect(g).connect(pan(oc,out,rr(-0.9,0.9)));
+  const dg=oc.createGain();dg.gain.value=0.35;s.connect(dg).connect(air); // some unfiltered snap too
+  s.start(t0);
+}
+function shout(oc,out,t0,dur,opt){
+  // one voice: glottal source (bright sawtooth) with pitch jitter and vibrato, through three moving formants,
+  // plus breath noise through the same vocal tract
+  const{f0,rise,fall,v0,v1,vol,breath,dist}=opt,end=t0+dur;
+  const o=oc.createOscillator();o.type='sawtooth';
+  o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f0*rise,t0+Math.min(0.18,dur*0.3));
+  o.frequency.setValueAtTime(f0*rise,t0+dur*0.55);o.frequency.exponentialRampToValueAtTime(f0*fall,end);
+  const vib=oc.createOscillator(),vg=oc.createGain();vib.frequency.value=rr(4.5,6.5);vg.gain.value=f0*rr(0.012,0.03);vib.connect(vg).connect(o.frequency);
+  const jit=oc.createOscillator(),jg=oc.createGain();jit.type='triangle';jit.frequency.value=rr(11,17);jg.gain.value=f0*0.012;jit.connect(jg).connect(o.frequency);
+  const src=oc.createGain(),tilt=oc.createBiquadFilter();tilt.type='lowpass';tilt.frequency.value=rr(2600,4200);o.connect(tilt).connect(src);
+  if(breath>0){const nb=oc.createBuffer(1,Math.ceil(dur*oc.sampleRate),oc.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+    const ns=oc.createBufferSource(),ng=oc.createGain();ns.buffer=nb;ng.gain.value=breath;ns.connect(ng).connect(src);ns.start(t0)}
+  const env=oc.createGain(),F0=FORM[v0],F1=FORM[v1],sz=opt.size||1;
+  env.gain.setValueAtTime(0.0001,t0);env.gain.exponentialRampToValueAtTime(vol,t0+rr(0.04,0.1));env.gain.setValueAtTime(vol*0.85,t0+dur*0.7);env.gain.exponentialRampToValueAtTime(0.0001,end);
+  [[0,5,1],[1,6,0.75],[2,7,0.4]].forEach(([k,q,g])=>{const bp=oc.createBiquadFilter(),bg=oc.createGain();bp.type='bandpass';bp.Q.value=q;
+    bp.frequency.setValueAtTime(F0[k]*sz,t0);bp.frequency.linearRampToValueAtTime(F1[k]*sz,t0+Math.min(dur*0.5,0.3));bg.gain.value=g*3;src.connect(bp).connect(bg).connect(env)});
+  const dir=oc.createGain();dir.gain.value=0.12;src.connect(dir).connect(env); // some unfiltered glottal buzz: a shout, not a hum
+  const air=oc.createBiquadFilter();air.type='lowpass';air.frequency.value=8000-dist*5000;
+  env.connect(air).connect(pan(oc,out,rr(-0.9,0.9)));
+  for(const n of [o,vib,jit]){n.start(t0);n.stop(end+0.05)}
+}
+function fingerWhistle(oc,out,t0){ // "wheeet-whooo"
+  const o=oc.createOscillator(),g=oc.createGain(),f=rr(2300,3200),d=rr(0.35,0.7);
+  o.frequency.setValueAtTime(f*0.8,t0);o.frequency.exponentialRampToValueAtTime(f*1.08,t0+0.08);o.frequency.setValueAtTime(f*1.08,t0+d*0.5);o.frequency.exponentialRampToValueAtTime(f*0.75,t0+d);
+  const v=oc.createOscillator(),vg=oc.createGain();v.frequency.value=7;vg.gain.value=f*0.01;v.connect(vg).connect(o.frequency);
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.07,t0+0.03);g.gain.setValueAtTime(0.07,t0+d*0.8);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(g).connect(pan(oc,out,rr(-0.8,0.8)));o.start(t0);o.stop(t0+d+0.05);v.start(t0);v.stop(t0+d+0.05);
+}
+function hiss(oc,out,t0,dur,vol){ // \u5618 / "shhh"
+  const nb=oc.createBuffer(1,Math.ceil(dur*oc.sampleRate),oc.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const s=oc.createBufferSource(),bp=oc.createBiquadFilter(),g=oc.createGain();s.buffer=nb;bp.type='bandpass';bp.frequency.value=rr(2800,5500);bp.Q.value=rr(0.8,2);
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+0.25);g.gain.setValueAtTime(vol,t0+dur*0.6);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  s.connect(bp).connect(g).connect(pan(oc,out,rr(-0.9,0.9)));s.start(t0);
+}
+const person=()=>{const fem=Math.random()<0.45;return{fem,f0:fem?rr(210,330):rr(105,175),size:fem?1.12:1,dist:Math.random()}};
+async function renderCrowd(kind){
+  const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)return null;
+  const sr=32000,dur=kind==='cheer'?4.6:kind==='polite'?3.2:4.2,oc=new AC(2,sr*dur|0,sr);
+  if(kind==='cheer'){
+    const out=mkMix(oc,0.42,2.8);
+    for(let i=0;i<48;i++){const p=person();clapper(oc,out,rr(0.05,0.35),rr(2.6,3.9),rr(3.8,6.2),0.08,p.dist)}
+    for(let i=0;i<34;i++){const p=person(),t=rr(0.0,1.3),kindV=Math.random();
+      const opt=kindV<0.45?{v0:'ee',v1:'ah',rise:rr(1.15,1.4),fall:rr(0.7,0.9)}:kindV<0.8?{v0:'oo',v1:'oo',rise:rr(1.3,1.7),fall:rr(0.85,1.05)}:{v0:'eh',v1:'ah',rise:rr(1.1,1.3),fall:rr(0.6,0.8)};
+      shout(oc,out,t,rr(0.5,1.3),Object.assign(opt,{f0:p.f0*rr(1.05,1.3),vol:rr(0.02,0.045)*(1-p.dist*0.5),breath:rr(0.08,0.2),dist:p.dist,size:p.size}));
+      if(Math.random()<0.35)shout(oc,out,t+rr(0.9,1.6),rr(0.4,0.8),Object.assign({},opt,{f0:p.f0*1.2,vol:0.025,breath:0.15,dist:p.dist,size:p.size}))}
+    for(let i=0;i<3;i++)fingerWhistle(oc,out,rr(0.2,1.8));
+  }else if(kind==='polite'){
+    const out=mkMix(oc,0.45,2.8);
+    for(let i=0;i<22;i++){const p=person();clapper(oc,out,rr(0.1,0.5),rr(1.6,2.6),rr(3.2,4.8),0.07,p.dist)}
+    for(let i=0;i<5;i++){const p=person();shout(oc,out,rr(0.3,1.2),rr(0.5,0.9),{v0:'oh',v1:'uh',rise:1.05,fall:0.9,f0:p.f0,vol:0.012,breath:0.3,dist:p.dist,size:p.size})} // murmurs
+  }else{ // gasp, then boos and hisses
+    const out=mkMix(oc,0.4,2.8);
+    for(let i=0;i<30;i++){const p=person(),t=rr(0,0.12); // sharp collective intake of breath, some voiced "oh!"
+      shout(oc,out,t,rr(0.25,0.45),{v0:'ah',v1:'oh',rise:rr(1.0,1.2),fall:rr(0.8,0.95),f0:p.f0*1.2,vol:rr(0.008,0.02),breath:rr(0.6,1.4),dist:p.dist,size:p.size})}
+    for(let i=0;i<9;i++){const p=person();shout(oc,out,rr(0.03,0.15),rr(0.3,0.5),{v0:'oh',v1:'oh',rise:1.15,fall:0.75,f0:p.f0*1.25,vol:0.03,breath:0.15,dist:p.dist,size:p.size})}
+    for(let i=0;i<36;i++){const p=person(),t=rr(0.75,1.5); // "booooo"
+      shout(oc,out,t,rr(1.4,2.6),{v0:'uh',v1:'oo',rise:rr(1.0,1.08),fall:rr(0.85,0.97),f0:p.f0*rr(0.85,1.0),vol:rr(0.018,0.04)*(1-p.dist*0.4),breath:rr(0.05,0.12),dist:p.dist,size:p.size})}
+    for(let i=0;i<6;i++)hiss(oc,out,rr(0.8,1.6),rr(1.0,2.0),rr(0.012,0.028));
+  }
+  try{const b=await oc.startRendering();let pk=0;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]))}
+    const k=0.75/Math.max(pk,1e-4);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=k}return b}catch(e){return null}
+}
+async function prepCrowd(){if(crowdRendering)return;crowdRendering=true;for(const k of ['cheer','boo','polite']){if(!CROWD[k])CROWD[k]=await renderCrowd(k)}}
+function playCrowd(k,gain,delay){
+  const a=A(),b=CROWD[k];if(!a||!b)return false;
+  try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rr(0.96,1.04);g.gain.value=gain;s.connect(g).connect(a.destination);s.start(a.currentTime+(delay||0));return true}catch(e){return false}
 }
 /* q: how good the dive was (0..1); flop: a failed dive */
 function sndCrowd(q,flop){
-  if(!A())return;
-  if(flop||q<0.3){ // a gasp ("hhuh!") at the splash, then boos and hissing (\u5618\u58f0)
-    for(let i=0;i<14;i++)voice(0.02+Math.random()*0.12,0.35+Math.random()*0.2,220+Math.random()*200,320+Math.random()*250,'ah',0.035,true);
-    crowdNoise(0.0,0.5,900,0.25,1.2,1900);
-    for(let i=0;i<16;i++)voice(0.7+Math.random()*0.5,1.6+Math.random()*0.7,110+Math.random()*70,95+Math.random()*50,'oo',0.05);
-    crowdNoise(0.8,2.2,5200,0.12,1.5);crowdNoise(0.75,2.0,350,0.18,1.0);
-    return;
-  }
-  if(q<0.65){claps(0.35,2.2,75,0.55);crowdNoise(0.3,1.9,700,0.12,0.8);return} // polite applause
-  // big applause with cheering (\u6b22\u547c): rising "woo!" and "yeah!" voices over a roar
-  const k=(q-0.65)/0.35;
-  claps(0.25,3.2,110+120*k,0.45);
-  crowdNoise(0.2,2.8,1000,0.2+0.15*k,0.7);
-  for(let i=0;i<10+14*k;i++){const t=0.25+Math.random()*1.2;
-    if(Math.random()<0.6)voice(t,0.5+Math.random()*0.4,300+Math.random()*250,600+Math.random()*350,'oo',0.05,true);
-    else voice(t,0.35+Math.random()*0.3,250+Math.random()*200,420+Math.random()*200,'ah',0.045,true)}
+  if(!A())return;prepCrowd();
+  if(flop||q<0.3){playCrowd('boo',0.8,0);return}
+  if(q<0.65){playCrowd('polite',0.55,0.3);return}
+  playCrowd('cheer',0.65+0.35*(q-0.65)/0.35,0.15);
 }
 /* ===== play statistics (GoatCounter, no cookies, no personal data); skipped for automated browsers ===== */
 function gc(p,ev){try{if(navigator.webdriver)return;const src=location.protocol==='file:'?'offline':/github\.io$/.test(location.hostname)?'':location.hostname.split('.').slice(-2).join('.');
@@ -3709,7 +3770,7 @@ $('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem
 $('ph').addEventListener('click',()=>{showPhys=!showPhys;try{localStorage.setItem('diverPhys',showPhys?'1':'0')}catch(e){}buildUI()});
 setHeight(height);buildUI();
 function warm(){const h=height;if(LCAL[h]&&LCAL[h].length===3)return;$('go').disabled=true;$('go').textContent=t('prep');setTimeout(()=>{calibrate(h);$('go').disabled=false;buildUI()},60)}
-setTimeout(warm,250);
+setTimeout(warm,250);setTimeout(prepCrowd,1200);
 gc('/Splashy/');if(CHAL)gc('diver-challenge-open',1);
 requestAnimationFrame(loop);
 
