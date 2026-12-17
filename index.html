@@ -3342,7 +3342,7 @@ function doEntry(f){
   entry={x:clamp((f.top[0]+sh[0])/2,-1,20),t:simT,S,seed:(Math.random()*1e9)|0,headFirst};
   const r={hT,dev,headFirst,S,align,hip,knee,lineup,J,keep:[...keep],sum,dd,total,failed,notes,code:'10'+hT+'C',aimed:LEVELS[level].code,jit:JIT.vy};
   r.flop=failed||hip>1.6||S>1.25;entry.flop=r.flop;entry.kind=hip>1.6?'tuck':'flat';
-  result=r;sndSplash(S);if(r.flop)sndFlop();sndCrowd(clamp((aw-2)/7.5,0,1),r.flop);
+  result=r;sndSplash(S);if(r.flop)sndFlop();sndCrowd(clamp((aw-2)/7.5,0,1),r.flop||!headFirst); // the crowd boos feet-first entries
 }
 
 /* ---------- splash (deterministic in time since entry, so replays match) ---------- */
