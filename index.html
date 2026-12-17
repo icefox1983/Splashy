@@ -3342,7 +3342,7 @@ function doEntry(f){
   entry={x:clamp((f.top[0]+sh[0])/2,-1,20),t:simT,S,seed:(Math.random()*1e9)|0,headFirst};
   const r={hT,dev,headFirst,S,align,hip,knee,lineup,J,keep:[...keep],sum,dd,total,failed,notes,code:'10'+hT+'C',aimed:LEVELS[level].code,jit:JIT.vy};
   r.flop=failed||hip>1.6||S>1.25;entry.flop=r.flop;entry.kind=hip>1.6?'tuck':'flat';
-  result=r;sndSplash(S);if(r.flop)sndFlop();
+  result=r;sndSplash(S);if(r.flop)sndFlop();sndCrowd(clamp((aw-2)/7.5,0,1),r.flop);
 }
 
 /* ---------- splash (deterministic in time since entry, so replays match) ---------- */
@@ -3573,7 +3573,7 @@ function showResult(){
   $('rTot').textContent=r.total.toFixed(2);
   $('rBest').textContent=nb&&prev>0?L.newBest:`${L.best} (${key}): ${(best[key]||0).toFixed(2)}`;
   if(CHAL)$('rBest').textContent+=' \u00b7 '+(r.total>CHAL?L.chalWin(CHAL):L.chal(CHAL));
-  $('res').hidden=false;sndApplause(r.total/(r.dd*30));
+  $('res').hidden=false;
 }
 /* ---------- input ---------- */
 function isUI(e){return e.target.closest&&e.target.closest('button,a,#menu,#res,.top,#shr')}
@@ -3600,15 +3600,55 @@ function sndSplash(S){
   else{noise(0.5+S*0.5,1200,0.25+0.3*Math.min(1,S),'lowpass',0,0.7,300);noise(0.25,180,0.4*Math.min(1,S),'lowpass')}
   noise(1.6,500,0.06,'lowpass',0.4); // settling water
 }
-function sndFlop(){ // slap, then a sad trombone
-  noise(0.12,2500,0.6,'highpass',0,0.5);tone(70,0,0.3,0.5,'sine',40);
-  [[311,0.9],[294,1.3],[277,1.7],[262,2.1]].forEach(([f,t0],i)=>{const a=A();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),v=a.createOscillator(),vg=a.createGain(),st=a.currentTime+t0,d=i===3?0.9:0.38;
-    o.type='sawtooth';o.frequency.setValueAtTime(f*0.75,st);v.frequency.value=i===3?6:0;vg.gain.value=i===3?6:0;v.connect(vg).connect(o.frequency);
-    const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1200;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.12,st+0.04);g.gain.exponentialRampToValueAtTime(0.0001,st+d);
-    o.connect(lp).connect(g).connect(a.destination);o.start(st);o.stop(st+d+0.05);v.start(st);v.stop(st+d+0.05)}catch(e){}});
+function sndFlop(){noise(0.12,2500,0.6,'highpass',0,0.5);tone(70,0,0.3,0.5,'sine',40)} // the slap
+/* ----- crowd: synthesized claps, voices (formant-filtered glides), gasps and boos ----- */
+const VOW={oo:[320,800],oh:[480,880],ah:[750,1200],ee:[300,2300]};
+let crowdBus=null;
+function bus(){const a=A();if(!a)return null;if(!crowdBus||crowdBus.context!==a){const c=a.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=4;const g=a.createGain();g.gain.value=0.9;c.connect(g).connect(a.destination);crowdBus=c}return crowdBus}
+function voice(t0,dur,f0,f1,vw,vol,breath){
+  const a=A(),out=bus();if(!a||!out)return;try{
+  const st=a.currentTime+t0,o=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain(),F=VOW[vw];
+  o.type='sawtooth';o.frequency.setValueAtTime(f0,st);o.frequency.exponentialRampToValueAtTime(f1,st+dur*0.85);
+  lfo.frequency.value=4.5+Math.random()*2;lg.gain.value=f0*0.025;lfo.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(vol,st+Math.min(0.12,dur*0.25));g.gain.setValueAtTime(vol,st+dur*0.6);g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
+  for(const [f,q,k] of [[F[0],7,1],[F[1],9,0.5]]){const bp=a.createBiquadFilter(),bg=a.createGain();bp.type='bandpass';bp.frequency.value=f*(0.95+Math.random()*0.1);bp.Q.value=q;bg.gain.value=k;o.connect(bp).connect(bg).connect(g)}
+  g.connect(out);o.start(st);o.stop(st+dur+0.05);lfo.start(st);lfo.stop(st+dur+0.05);
+  if(breath)crowdNoise(t0,dur,(F[0]+F[1])/2,vol*0.8,2);}catch(e){}
 }
-function sndApplause(q){q=clamp(q,0,1);if(q<0.25)return;const a=A();if(!a)return;
-  for(let i=0;i<40*q;i++)noise(0.04,1800+Math.random()*1800,0.05*q,'bandpass',0.25+Math.random()*1.6*q,1.2)}
+function crowdNoise(t0,dur,f,vol,q,f1){ // murmur / roar / hiss with a smooth swell
+  const a=A(),out=bus();if(!a||!out)return;try{
+  const n=a.createBufferSource(),b=a.createBuffer(1,Math.max(1,a.sampleRate*dur|0),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const st=a.currentTime+t0,fl=a.createBiquadFilter(),g=a.createGain();n.buffer=b;fl.type='bandpass';fl.frequency.setValueAtTime(f,st);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,st+dur);fl.Q.value=q;
+  g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(vol,st+dur*0.2);g.gain.setValueAtTime(vol,st+dur*0.55);g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
+  n.connect(fl).connect(g).connect(out);n.start(st)}catch(e){}
+}
+function claps(t0,dur,density,vol){ // each clap: a short band-limited burst; many people at slightly different times
+  const a=A(),out=bus();if(!a||!out)return;
+  const N=Math.round(dur*density),len=a.sampleRate*0.02|0,B=[];
+  for(let v=0;v<6;v++){const b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.exp(-k/(len*0.18));B.push(b)}
+  for(let i=0;i<N;i++){const u=Math.random(),t=t0+u*dur,env=Math.pow(Math.sin(Math.PI*Math.pow(u,0.6)),0.8);
+    try{const n=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();n.buffer=B[i%6];fl.type='bandpass';fl.frequency.value=900+Math.random()*1800;fl.Q.value=1.2;
+      g.gain.value=vol*env*(0.4+Math.random()*0.6);n.connect(fl).connect(g).connect(out);n.start(a.currentTime+t)}catch(e){}}
+}
+/* q: how good the dive was (0..1); flop: a failed dive */
+function sndCrowd(q,flop){
+  if(!A())return;
+  if(flop||q<0.3){ // a gasp ("hhuh!") at the splash, then boos and hissing (\u5618\u58f0)
+    for(let i=0;i<14;i++)voice(0.02+Math.random()*0.12,0.35+Math.random()*0.2,220+Math.random()*200,320+Math.random()*250,'ah',0.035,true);
+    crowdNoise(0.0,0.5,900,0.25,1.2,1900);
+    for(let i=0;i<16;i++)voice(0.7+Math.random()*0.5,1.6+Math.random()*0.7,110+Math.random()*70,95+Math.random()*50,'oo',0.05);
+    crowdNoise(0.8,2.2,5200,0.12,1.5);crowdNoise(0.75,2.0,350,0.18,1.0);
+    return;
+  }
+  if(q<0.65){claps(0.35,2.2,75,0.55);crowdNoise(0.3,1.9,700,0.12,0.8);return} // polite applause
+  // big applause with cheering (\u6b22\u547c): rising "woo!" and "yeah!" voices over a roar
+  const k=(q-0.65)/0.35;
+  claps(0.25,3.2,110+120*k,0.45);
+  crowdNoise(0.2,2.8,1000,0.2+0.15*k,0.7);
+  for(let i=0;i<10+14*k;i++){const t=0.25+Math.random()*1.2;
+    if(Math.random()<0.6)voice(t,0.5+Math.random()*0.4,300+Math.random()*250,600+Math.random()*350,'oo',0.05,true);
+    else voice(t,0.35+Math.random()*0.3,250+Math.random()*200,420+Math.random()*200,'ah',0.045,true)}
+}
 /* ===== play statistics (GoatCounter, no cookies, no personal data); skipped for automated browsers ===== */
 function gc(p,ev){try{if(navigator.webdriver)return;const src=location.protocol==='file:'?'offline':/github\.io$/.test(location.hostname)?'':location.hostname.split('.').slice(-2).join('.');
   const q=new URLSearchParams({p:(src?'['+src+'] ':'')+p,t:document.title,r:ev?'':document.referrer,s:[screen.width,screen.height,devicePixelRatio||1].join(','),rnd:Math.random().toString(36).slice(2)});if(ev)q.set('e','true');
